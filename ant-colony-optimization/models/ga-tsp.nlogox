@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<model version="NetLogo 7.0.4" snapToGrid="true">
+  <code><![CDATA[; ==================================================
+; 模型：GA 解旅行商问题（20 个城市）—— 擂台赛对手模型
+; 源自上一章保存的 lesson4_tsp_ga.nlogox，20 城坐标与 ACO-TSP 完全一致。
+; 核心算子：锦标赛选择（3选1）+ OX顺序交叉 + 交换变异 + 精英保留
+; ==================================================
+
+breed [ cities city ]
+breed [ travelers traveler ]
+
+globals [
+  city-x city-y        ; 20 个城市的坐标列表
+  population           ; 个体列表：每个个体是一个 20 城排列
+  generation
+  best-tour            ; 历代最优路线
+  best-length          ; 历代最优路线长度
+  best-found-gen       ; 首次达到当前最优的代数
+]
+
+; ---------- 20 个城市的固定坐标 ----------
+to setup-cities
+  set city-x [ 3 7 12 17 23 27 2 8 14 20 26 5 11 17 24 1 9 15 21 28 ]
+  set city-y [ 2 5 3 7 4 9 12 14 11 15 13 19 21 18 22 25 27 24 27 25 ]
+end
+
+; 两点欧氏距离
+to-report city-dist [a b]
+  report sqrt ((item a city-x - item b city-x) ^ 2
+          + (item a city-y - item b city-y) ^ 2)
+end
+
+; 计算一条环游路线总长度（闭合，回到起点）
+to-report tour-length [perm]
+  let total 0
+  let i 0
+  repeat 19 [
+    set total total + city-dist (item i perm) (item (i + 1) perm)
+    set i i + 1
+  ]
+  report total + city-dist (item 0 perm) (item 19 perm)
+end
+
+; ---------- 初始化 ----------
+to setup
+  clear-all
+  setup-cities
+  resize-world 0 29 0 29
+  set-patch-size 16
+
+  create-cities 20 [
+    set shape "circle"
+    set size 0.9
+    set color blue
+    setxy (item who city-x) (item who city-y)
+  ]
+  create-travelers 1 [
+    set shape "airplane"
+    set color red
+    set size 1.5
+    pen-up
+  ]
+
+  set population []
+  repeat pop-size [
+    set population lput (shuffle n-values 20 [ [i] -> i ]) population
+  ]
+  set generation 0
+  set best-tour []
+  set best-length 10000
+  set best-found-gen 0
+  update-best
+  draw-best
+  reset-ticks
+end
+
+; ---------- 选择：锦标赛（路程越短越好） ----------
+to-report select-parent
+  let best-item item (random pop-size) population
+  repeat 2 [
+    let cand item (random pop-size) population
+    if tour-length cand < tour-length best-item [ set best-item cand ]
+  ]
+  report best-item
+end
+
+; ---------- 交叉：OX顺序交叉 ----------
+to-report ox-crossover [p1 p2]
+  if random-float 1 > crossover-rate [ report p1 ]
+  let c1 random 20
+  let c2 random 20
+  if c1 > c2 [
+    let tmp c1
+    set c1 c2
+    set c2 tmp
+  ]
+  let child sublist p1 c1 (c2 + 1)
+  let fill filter [ [x] -> not member? x child ] p2
+  let part1 sublist fill 0 c1
+  let part2 sublist fill c1 (length fill)
+  report sentence (sentence part1 child) part2
+end
+
+; ---------- 变异：交换变异 ----------
+to-report swap-mutate [ind]
+  if random-float 1 > mutation-rate [ report ind ]
+  let i random 20
+  let j random 20
+  let vi item i ind
+  let vj item j ind
+  report replace-item i (replace-item j ind vi) vj
+end
+
+; ---------- 主循环 ----------
+to go
+  update-best
+  do-plots
+
+  if generation >= max-generations [
+    if behaviorspace-run-number = 0 [
+      user-message (word "已运行 " generation " 代，最优路径长度：" precision best-length 2)
+    ]
+    stop
+  ]
+
+  let next (list best-tour)
+  while [length next < pop-size] [
+    let p1 select-parent
+    let p2 select-parent
+    let child ox-crossover p1 p2
+    set next lput (swap-mutate child) next
+  ]
+  set population next
+  set generation generation + 1
+  update-best
+  draw-best
+  tick
+end
+
+to update-best
+  let cur first sort-by [ [a b] -> tour-length a < tour-length b ] population
+  if tour-length cur < best-length [
+    set best-tour cur
+    set best-length tour-length cur
+    set best-found-gen generation
+  ]
+end
+
+to draw-best
+  clear-drawing
+  ask travelers [
+    pen-up
+    let c0 item 0 best-tour
+    setxy (item c0 city-x) (item c0 city-y)
+    set pen-size 2.5
+    pen-down
+    foreach best-tour [ [c] -> setxy (item c city-x) (item c city-y) ]
+    setxy (item c0 city-x) (item c0 city-y)
+    pen-up
+  ]
+end
+
+to do-plots
+  set-current-plot "路径长度"
+  set-current-plot-pen "最优"
+  plot best-length
+end
+
+to-report mean-tour-length
+  if empty? population [ report 0 ]
+  report mean map [ [ind] -> tour-length ind ] population
+end
+]]></code>
+  <widgets>
+    <view x="310" wrappingAllowedX="false" y="10" frameRate="30.0" minPycor="0" height="480" showTickCounter="true" patchSize="16.0" fontSize="10" wrappingAllowedY="false" width="480" tickCounterLabel="ticks" maxPycor="29" updateMode="1" maxPxcor="29" minPxcor="0"></view>
+    <slider x="10" step="10" y="10" max="300" width="285" display="pop-size" height="50" min="10" direction="Horizontal" default="100.0" variable="pop-size"></slider>
+    <slider x="10" step="0.05" y="70" max="1" width="285" display="mutation-rate" height="50" min="0" direction="Horizontal" default="0.3" variable="mutation-rate"></slider>
+    <slider x="10" step="0.05" y="130" max="1" width="285" display="crossover-rate" height="50" min="0" direction="Horizontal" default="0.7" variable="crossover-rate"></slider>
+    <slider x="10" step="100" y="190" max="1000" width="285" display="max-generations" height="50" min="100" direction="Horizontal" default="300.0" variable="max-generations"></slider>
+    <button x="10" y="250" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="135" display="setup">setup</button>
+    <button x="160" y="250" height="40" disableUntilTicks="true" forever="true" kind="Observer" width="135" display="go">go</button>
+    <monitor x="10" precision="0" y="300" height="60" fontSize="12" width="135" display="generation">generation</monitor>
+    <monitor x="160" precision="1" y="300" height="60" fontSize="12" width="135" display="best-length">precision best-length 1</monitor>
+    <plot x="805" autoPlotX="true" yMax="300.0" autoPlotY="true" yAxis="总路程" y="10" xMin="0.0" height="400" legend="true" xMax="300.0" yMin="100.0" width="420" xAxis="代数" display="路径长度">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="最优" color="-2674135" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+  </widgets>
+  <info><![CDATA[## GA 解旅行商问题（20 个城市）—— 擂台赛对照模型
+与上一章保存的 `lesson4_tsp_ga.nlogox` 算法逻辑与参数完全一致。
+]]></info>
+  <turtleShapes>
+    <shape name="default" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="5"></point>
+        <point x="40" y="250"></point>
+        <point x="150" y="205"></point>
+        <point x="260" y="250"></point>
+      </polygon>
+    </shape>
+    <shape name="circle" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+    </shape>
+    <shape name="airplane" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="0"></point>
+        <point x="135" y="15"></point>
+        <point x="120" y="60"></point>
+        <point x="120" y="105"></point>
+        <point x="15" y="165"></point>
+        <point x="15" y="195"></point>
+        <point x="120" y="180"></point>
+        <point x="135" y="240"></point>
+        <point x="105" y="270"></point>
+        <point x="120" y="285"></point>
+        <point x="150" y="270"></point>
+        <point x="180" y="285"></point>
+        <point x="210" y="270"></point>
+        <point x="165" y="240"></point>
+        <point x="180" y="180"></point>
+        <point x="285" y="195"></point>
+        <point x="285" y="165"></point>
+        <point x="180" y="105"></point>
+        <point x="180" y="60"></point>
+        <point x="165" y="15"></point>
+      </polygon>
+    </shape>
+  </turtleShapes>
+  <linkShapes>
+    <shape name="default" curviness="0.0">
+      <lines>
+        <line x="-0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+        <line x="0.0" visible="true">
+          <dash value="1.0"></dash>
+          <dash value="0.0"></dash>
+        </line>
+        <line x="0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+      </lines>
+      <indicator>
+        <shape name="link direction" rotatable="true" editableColorIndex="0">
+          <line endX="90" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+          <line endX="210" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+        </shape>
+      </indicator>
+    </shape>
+  </linkShapes>
+  <experiments>
+    <experiment name="GA_ArenaCurve" repetitions="6" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="305">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition><![CDATA[generation >= max-generations]]></exitCondition>
+      <metrics>
+        <metric>generation</metric>
+        <metric>best-length</metric>
+        <metric>mean-tour-length</metric>
+        <metric>best-found-gen</metric>
+        <metric>best-tour</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="pop-size"><value value="100"></value></enumeratedValueSet>
+        <enumeratedValueSet variable="mutation-rate"><value value="0.3"></value></enumeratedValueSet>
+        <enumeratedValueSet variable="crossover-rate"><value value="0.7"></value></enumeratedValueSet>
+        <enumeratedValueSet variable="max-generations"><value value="300"></value></enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="GA_Snapshot" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="305">
+      <setup>setup</setup>
+      <go>go
+if generation = max-generations [
+  export-view "D:/Antigravity/蚁群算法实验/figures/view_ga_best.png"
+]</go>
+      <exitCondition><![CDATA[generation >= max-generations]]></exitCondition>
+      <metrics>
+        <metric>generation</metric>
+        <metric>best-length</metric>
+        <metric>best-found-gen</metric>
+        <metric>best-tour</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="pop-size"><value value="100"></value></enumeratedValueSet>
+        <enumeratedValueSet variable="mutation-rate"><value value="0.3"></value></enumeratedValueSet>
+        <enumeratedValueSet variable="crossover-rate"><value value="0.7"></value></enumeratedValueSet>
+        <enumeratedValueSet variable="max-generations"><value value="300"></value></enumeratedValueSet>
+      </constants>
+    </experiment>
+  </experiments>
+</model>
