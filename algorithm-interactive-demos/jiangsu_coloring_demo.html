@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <button data-m="4" class="mode-btn px-2.5 py-1 rounded font-medium border transition-colors">4 色 (11,904解)</button>
+        <button data-m="5" class="mode-btn px-2.5 py-1 rounded font-medium border transition-colors">5 色</button>
+        <button data-m="6" class="mode-btn px-2.5 py-1 rounded font-medium border transition-colors">6 色</button>
+        <button data-m="7" class="mode-btn px-2.5 py-1 rounded font-medium border transition-colors">7 色</button>
+      </div>
+      <div id="status-pill" class="text-[var(--muted-foreground)] font-mono truncate"></div>
+    </div>
+
+    <!-- Main SVG + Detail Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+      <div class="sm:col-span-8 w-full overflow-x-auto">
+        <svg id="map-svg" viewBox="0 0 640 330" class="w-full h-auto max-h-[300px] block select-none"></svg>
+      </div>
+      <div class="sm:col-span-4 rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 text-xs space-y-2">
+        <div class="font-semibold text-[var(--foreground)] flex items-center justify-between">
+          <span id="info-title">4 色方案（最少色数）</span>
+          <span id="conflict-badge" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">0 冲突</span>
+        </div>
+        <p id="info-desc" class="text-[var(--muted-foreground)] leading-relaxed"></p>
+        <div id="city-hover" class="pt-1.5 border-t border-[var(--card-border)] text-[var(--muted-foreground)] leading-relaxed">
+          点击或悬停任意城市节点，查看其着色与邻接城市校验。
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Legend -->
+    <div id="legend-bar" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-1.5 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]"></div>
+  </div>
+
+  <script>
+    const CITIES = [
+      "南京", "无锡", "徐州", "常州", "苏州", "南通", "连云港",
+      "淮安", "盐城", "扬州", "镇江", "泰州", "宿迁"
+    ];
+    const LAND_EDGES = [
+      [0,9],[0,10],[0,3],[1,3],[1,4],[2,12],[2,6],
+      [3,10],[5,11],[5,8],[6,12],[6,7],[6,8],[7,12],
+      [7,8],[7,9],[8,9],[8,11],[9,11]
+    ];
+    const RIVER_EDGES = [
+      [1,11],[3,11],[4,5],[4,11],[9,10],[10,11]
+    ];
+    const POS = {
+      2:  [88, 42],   // 徐州
+      6:  [335, 30],  // 连云港
+      12: [196, 80],  // 宿迁
+      7:  [284, 118], // 淮安
+      8:  [436, 134], // 盐城
+      9:  [316, 198], // 扬州
+      11: [422, 202], // 泰州
+      5:  [552, 234], // 南通
+      0:  [198, 240], // 南京
+      10: [302, 246], // 镇江
+      3:  [368, 276], // 常州
+      1:  [456, 294], // 无锡
+      4:  [534, 306], // 苏州
+    };
+    const LBL = {
+      2: [-22, 4, "end"], 6: [20, 4, "start"], 12: [-20, 4, "end"],
+      7: [-20, 4, "end"], 8: [20, 4, "start"], 9: [-20, 2, "end"],
+      11: [20, -10, "start"], 5: [20, 4, "start"], 0: [-20, 4, "end"],
+      10: [0, 26, "middle"], 3: [-16, 24, "end"], 1: [-16, 24, "end"],
+      4: [20, 4, "start"]
+    };
+    const COLORS = {
+      1: { hex: "#dc443e", name: "1 红" },
+      2: { hex: "#ee8a2a", name: "2 橙" },
+      3: { hex: "#deba24", name: "3 黄" },
+      4: { hex: "#38a662", name: "4 绿" },
+      5: { hex: "#26acb2", name: "5 青" },
+      6: { hex: "#3872d0", name: "6 蓝" },
+      7: { hex: "#8e56bc", name: "7 紫" }
+    };
+    const SOLS = {
+      4: {
+        vec: [1,1,1,2,2,1,2,1,3,2,3,4,3],
+        changed: new Set(),
+        title: "4 色方案（最少色数）",
+        desc: "仅用 1~4 号色即无冲突覆盖全图；枚举全部解共 11,904 种，泰州(4绿)约束最紧。"
+      },
+      5: {
+        vec: [1,1,1,2,2,1,2,1,3,2,3,4,5],
+        changed: new Set([12]),
+        title: "5 色方案（用满 5 色）",
+        desc: "为满足 k == 5 用满约束，回溯在最末市调整：宿迁由 3(黄) 改涂 5(青)。"
+      },
+      6: {
+        vec: [1,1,1,2,2,1,2,1,3,2,4,5,6],
+        changed: new Set([10,11,12]),
+        title: "6 色方案（用满 6 色）",
+        desc: "后三市依次分配新色：镇江→4(绿)、泰州→5(青)、宿迁→6(蓝)。"
+      },
+      7: {
+        vec: [1,1,1,2,2,1,2,1,3,4,5,6,7],
+        changed: new Set([9,10,11,12]),
+        title: "7 色方案（用满 7 色）",
+        desc: "后四市顺延用满全部 7 色：扬州→4(绿)、镇江→5(青)、泰州→6(蓝)、宿迁→7(紫)。"
+      }
+    };
+
+    const adj = Array.from({ length: 13 }, () => []);
+    [...LAND_EDGES, ...RIVER_EDGES].forEach(([u, v]) => {
+      adj[u].push(v); adj[v].push(u);
+    });
+
+    let curM = 4;
+    let activeCity = null;
+    const svg = document.getElementById("map-svg");
+
+    function createSvg(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function render() {
+      const info = SOLS[curM];
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        const m = Number(btn.dataset.m);
+        if (m === curM) {
+          btn.className = "mode-btn px-2.5 py-1 rounded font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors";
+        } else {
+          btn.className = "mode-btn px-2.5 py-1 rounded font-medium border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors";
+        }
+      });
+
+      document.getElementById("info-title").textContent = info.title;
+      document.getElementById("info-desc").textContent = info.desc;
+      document.getElementById("status-pill").textContent = `m = ${curM} | 13 点 25 边`;
+
+      svg.innerHTML = "";
+      // Edges
+      LAND_EDGES.forEach(([u, v]) => {
+        const hl = activeCity !== null && (u === activeCity || v === activeCity);
+        svg.appendChild(createSvg("line", {
+          x1: POS[u][0], y1: POS[u][1], x2: POS[v][0], y2: POS[v][1],
+          stroke: hl ? "var(--primary)" : "#94a3b8",
+          "stroke-width": hl ? 2.6 : 1.6,
+          "stroke-opacity": activeCity === null ? 0.75 : (hl ? 1 : 0.25)
+        }));
+      });
+      RIVER_EDGES.forEach(([u, v]) => {
+        const hl = activeCity !== null && (u === activeCity || v === activeCity);
+        svg.appendChild(createSvg("line", {
+          x1: POS[u][0], y1: POS[u][1], x2: POS[v][0], y2: POS[v][1],
+          stroke: hl ? "var(--primary)" : "#3f948e",
+          "stroke-width": hl ? 2.6 : 1.8,
+          "stroke-dasharray": "5 4",
+          "stroke-opacity": activeCity === null ? 0.85 : (hl ? 1 : 0.25)
+        }));
+      });
+
+      // Nodes
+      for (let i = 0; i < 13; i++) {
+        const [cx, cy] = POS[i];
+        const cid = info.vec[i];
+        const col = COLORS[cid].hex;
+        const isChanged = info.changed.has(i);
+        const isNeighbor = activeCity !== null && adj[activeCity].includes(i);
+        const dim = activeCity !== null && activeCity !== i && !isNeighbor;
+
+        const g = createSvg("g", { class: "cursor-pointer", opacity: dim ? 0.42 : 1 });
+        if (isChanged || activeCity === i) {
+          g.appendChild(createSvg("circle", {
+            cx, cy, r: 19, fill: "none",
+            stroke: activeCity === i ? "var(--foreground)" : "#205cb2",
+            "stroke-width": 2.2
+          }));
+        }
+        g.appendChild(createSvg("circle", {
+          cx, cy, r: 14, fill: col, stroke: "#ffffff", "stroke-width": 2
+        }));
+        const num = createSvg("text", {
+          x: cx, y: cy + 4.5, "text-anchor": "middle",
+          fill: "#ffffff", "font-size": "12", "font-weight": "700"
+        });
+        num.textContent = cid;
+        g.appendChild(num);
+
+        const [dx, dy, anchor] = LBL[i];
+        const lbl = createSvg("text", {
+          x: cx + dx, y: cy + dy, "text-anchor": anchor,
+          fill: isChanged ? "var(--link)" : "var(--foreground)",
+          "font-size": "12", "font-weight": isChanged ? "700" : "600"
+        });
+        lbl.textContent = CITIES[i];
+        g.appendChild(lbl);
+
+        g.addEventListener("mouseenter", () => { activeCity = i; updateHover(i); render(); });
+        g.addEventListener("mouseleave", () => { activeCity = null; updateHover(null); render(); });
+        g.addEventListener("click", () => { activeCity = activeCity === i ? null : i; updateHover(activeCity); render(); });
+        svg.appendChild(g);
+      }
+
+      // Legend
+      const leg = document.getElementById("legend-bar");
+      const swatches = Object.entries(COLORS).slice(0, curM).map(([id, c]) =>
+        `<span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${c.hex}"></span>${c.name}</span>`
+      ).join("");
+      leg.innerHTML = `<div class="flex flex-wrap items-center gap-2.5">${swatches}</div>
+        <div class="flex items-center gap-3"><span>实线：陆地(19)</span><span class="text-[#3f948e]">虚线：隔江(6)</span></div>`;
+    }
+
+    function updateHover(i) {
+      const box = document.getElementById("city-hover");
+      if (i === null) {
+        box.innerHTML = "点击或悬停任意城市节点，查看其着色与邻接城市校验。";
+        return;
+      }
+      const vec = SOLS[curM].vec;
+      const myCol = COLORS[vec[i]].name;
+      const nbrs = adj[i].map(v => `${CITIES[v]}(${COLORS[vec[v]].name})`).join("、");
+      box.innerHTML = `<div class="font-semibold text-[var(--foreground)]">${i + 1}. ${CITIES[i]} → ${myCol}（度数 ${adj[i].length}）</div>
+        <div class="mt-0.5">邻接：${nbrs}</div>`;
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        curM = Number(btn.dataset.m);
+        activeCity = null;
+        updateHover(null);
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

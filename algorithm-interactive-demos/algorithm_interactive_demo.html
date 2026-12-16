@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>算法设计与分析课程设计 · 交互式动态演示平台</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #dde3ec;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.10);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+      --purple: #7c3aed;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --font-sans: "Microsoft YaHei UI", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", "JetBrains Mono", monospace;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --purple: #a78bfa;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 20px 40px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 18px; margin-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; background: var(--primary-soft); color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tabs {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 4px; gap: 4px; box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 7px; cursor: pointer;
+      transition: all 180ms ease;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-btn:not(.active):hover { color: var(--text); background: var(--surface-alt); }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--primary); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow);
+    }
+    .toolbar {
+      padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 12px; margin-bottom: 16px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 600; padding: 7px 12px;
+      border-radius: 8px; cursor: pointer; transition: all 160ms ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .label-muted { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .grid-exp1 { display: grid; grid-template-columns: 1.75fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 920px) { .grid-exp1 { grid-template-columns: 1fr; } }
+    .panel-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .panel-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .panel-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pill-mono {
+      font-family: var(--font-mono); font-size: 12px; padding: 4px 10px; border-radius: 7px;
+      background: var(--surface-alt); border: 1px solid var(--border); color: var(--muted);
+    }
+    .map-wrap { padding: 14px 16px; }
+    .legend-bar {
+      padding: 11px 16px; border-top: 1px solid var(--border); display: flex;
+      flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted);
+    }
+    .swatch { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.15); }
+
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .kpi { padding: 12px 14px; }
+    .kpi .k-lbl { font-size: 12px; color: var(--muted); }
+    .kpi .k-val { font-family: var(--font-mono); font-size: 19px; font-weight: 700; margin-top: 2px; }
+    .k-green { color: var(--green); }
+
+    .inspector { padding: 14px 16px; margin-bottom: 14px; }
+    .inspector-title { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+    .nbr-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; margin: 2px 3px 2px 0;
+      border-radius: 6px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 12px;
+    }
+
+    .city-list { max-height: 410px; overflow-y: auto; }
+    .city-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 14px; border-top: 1px solid var(--border); font-size: 12.5px; cursor: pointer;
+    }
+    .city-row:first-child { border-top: none; }
+    .city-row:hover, .city-row.sel { background: var(--primary-soft); }
+    .tag-chg {
+      font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-left: 6px;
+      background: var(--primary-soft); color: var(--primary); font-weight: 600;
+    }
+
+    /* Exp 2 */
+    .custom-row {
+      width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .input {
+      background: var(--surface-alt); border: 1px solid var(--border); color: var(--text);
+      font-family: var(--font-mono); font-size: 12.5px; padding: 6px 10px; border-radius: 8px;
+    }
+    .input:focus { outline: none; border-color: var(--primary); }
+    select.input { font-family: var(--font-sans); cursor: pointer; }
+
+    .vars-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 16px 16px 0;
+    }
+    @media (max-width: 720px) { .vars-grid { grid-template-columns: repeat(3, 1fr); } }
+    .var-box {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono);
+    }
+    .var-box .vk { font-size: 12px; color: var(--muted); }
+    .var-box .vv { font-size: 15px; font-weight: 700; }
+
+    .stage-box {
+      margin: 14px 16px; padding: 24px 16px; border-radius: 12px;
+      background: var(--surface-alt); border: 1px solid var(--border); overflow-x: auto;
+    }
+    .arr-flex { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: max-content; }
+    .cell-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 60px; }
+    .ptr-row { height: 22px; display: flex; align-items: center; gap: 4px; }
+    .ptr {
+      font-size: 11px; font-weight: 700; color: #fff; padding: 2px 6px; border-radius: 5px;
+      font-family: var(--font-mono); line-height: 1.2;
+    }
+    .ptr-l { background: #2563eb; }
+    .ptr-m { background: #d97706; }
+    .ptr-r { background: #7c3aed; }
+    .ptr-a { background: #16a34a; }
+    .cell {
+      width: 58px; height: 50px; border-radius: 10px; border: 2px solid var(--border);
+      background: var(--surface); display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono); font-size: 17px; font-weight: 700;
+      transition: all 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cell.dim { opacity: 0.36; }
+    .cell.win { border-color: var(--primary); box-shadow: 0 2px 8px var(--primary-soft); }
+    .cell.mid-ok { border-color: var(--green); background: var(--green-soft); transform: scale(1.07); }
+    .cell.mid-hi { border-color: var(--amber); background: var(--amber-soft); transform: scale(1.07); }
+    .cell.ans-keep { border-color: var(--green); background: var(--green-soft); opacity: 0.92; }
+
+    .callout {
+      margin: 0 16px 16px; padding: 13px 16px; border-radius: 12px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .phase-tag {
+      display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; margin-right: 8px;
+    }
+    .t-blue { background: var(--primary-soft); color: var(--primary); }
+    .t-green { background: var(--green-soft); color: var(--green); }
+    .t-amber { background: var(--amber-soft); color: var(--amber); }
+    .t-red { background: var(--red-soft); color: var(--red); }
+
+    .grid-exp2-bot { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 920px) { .grid-exp2-bot { grid-template-columns: 1fr; } }
+    .code-body { padding: 12px 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.75; overflow-x: auto; }
+    .code-ln {
+      display: flex; gap: 12px; padding: 1px 8px; border-radius: 5px;
+      border-left: 3px solid transparent; color: var(--muted); white-space: pre;
+    }
+    .code-ln.on { background: var(--primary-soft); border-left-color: var(--primary); color: var(--text); font-weight: 600; }
+    .ln-num { width: 18px; text-align: right; opacity: 0.45; user-select: none; }
+
+    table.trace { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.trace th {
+      padding: 9px 10px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
+      color: var(--muted); font-weight: 600; text-align: center;
+    }
+    table.trace td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: center; font-family: var(--font-mono);
+    }
+    table.trace td.act { text-align: left; font-family: var(--font-sans); }
+    table.trace tr.latest { background: var(--primary-soft); }
+
+    .hidden { display: none !important; }
+    .node-circle { transition: fill 240ms ease; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="badge">泰州学院 · 算法设计与分析课程设计</div>
+        <h1>双课题交互式动态演示平台</h1>
+      </div>
+      <div class="header-actions">
+        <div class="tabs">
+          <button id="tab-1" class="tab-btn active">课题一 · 江苏13市着色 (4/5/6/7色)</button>
+          <button id="tab-2" class="tab-btn">课题二 · 二分查找动态推演</button>
+        </div>
+        <button id="theme-btn" class="icon-btn">🌙 深色模式</button>
+      </div>
+    </header>
+
+    <!-- EXP 1 -->
+    <section id="sec-1">
+      <div class="card toolbar">
+        <div class="btn-group">
+          <span class="label-muted">着色方案</span>
+          <button data-m="4" class="btn m-btn active">4 色（最少 · 11,904解）</button>
+          <button data-m="5" class="btn m-btn">5 色（用满）</button>
+          <button data-m="6" class="btn m-btn">6 色（用满）</button>
+          <button data-m="7" class="btn m-btn">7 色（用满）</button>
+        </div>
+        <div class="btn-group">
+          <button id="dfs-play" class="btn primary">▶ 逐市回溯上色演示</button>
+          <button id="dfs-all" class="btn">显示全图</button>
+        </div>
+      </div>
+
+      <div class="grid-exp1">
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <h2 id="m-title">4 色实测着色方案（最少色数，共 11,904 种合法解）</h2>
+              <div class="panel-sub">严格对应 colour.c 邻接矩阵与回溯搜索顺序（1.南京 → 13.宿迁）</div>
+            </div>
+            <span id="m-prog" class="pill-mono">已着色 13 / 13 市</span>
+          </div>
+          <div class="map-wrap">
+            <svg id="map-svg" viewBox="0 0 720 470" style="width:100%;height:auto;display:block;user-select:none;"></svg>
+          </div>
+          <div id="m-legend" class="legend-bar"></div>
+        </div>
+
+        <div>
+          <div class="kpi-grid">
+            <div class="card kpi"><div class="k-lbl">使用颜色数</div><div id="k-col" class="k-val">4 / 4</div></div>
+            <div class="card kpi"><div class="k-lbl">25 条边校验</div><div class="k-val k-green">0 冲突</div></div>
+            <div class="card kpi"><div class="k-lbl">首解访问结点</div><div id="k-nod" class="k-val">14</div></div>
+            <div class="card kpi"><div class="k-lbl">实测耗时 (ms)</div><div id="k-tim" class="k-val">0.0004</div></div>
+          </div>
+          <div class="card inspector">
+            <div class="inspector-title">邻接边界与颜色互斥核验</div>
+            <div id="m-insp" style="font-size:12.5px;color:var(--muted);">悬停或点击左侧任意城市节点（或下方明细行），高亮全部邻接边界并逐一校验颜色不同。</div>
+          </div>
+          <div class="card">
+            <div class="panel-head" style="padding:10px 14px;">
+              <strong style="font-size:13px;">13 市着色明细（dfs 顺序）</strong>
+              <span style="font-size:12px;color:var(--muted);">悬停联动</span>
+            </div>
+            <div id="m-list" class="city-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXP 2 -->
+    <section id="sec-2" class="hidden">
+      <div class="card toolbar">
+        <div class="btn-group">
+          <span class="label-muted">实验样例</span>
+          <button data-p="0" class="btn p-btn active">教材 x=5</button>
+          <button data-p="1" class="btn p-btn">教材 x=1</button>
+          <button data-p="2" class="btn p-btn">教材 x=3</button>
+          <button data-p="3" class="btn p-btn">边界 x=1 (无解)</button>
+          <button data-p="4" class="btn p-btn">边界 x=20</button>
+          <button data-p="5" class="btn p-btn">边界 x=99</button>
+          <button data-p="6" class="btn p-btn">10元素 x=42</button>
+        </div>
+        <div class="btn-group">
+          <button id="b-play" class="btn primary">▶ 自动播放</button>
+          <button id="b-prev" class="btn">上一步</button>
+          <button id="b-next" class="btn">下一步</button>
+          <button id="b-reset" class="btn">重置</button>
+          <select id="b-speed" class="input">
+            <option value="1600">0.75×</option>
+            <option value="1100" selected>1.0×</option>
+            <option value="600">1.8×</option>
+          </select>
+        </div>
+        <div class="custom-row">
+          <span class="label-muted">自定义测试</span>
+          <input id="c-arr" class="input" style="flex:1;min-width:190px;" value="1, 2, 3, 4, 6" />
+          <span class="label-muted">目标 x</span>
+          <input id="c-x" class="input" type="number" style="width:82px;" value="5" />
+          <button id="c-run" class="btn">生成动态推演</button>
+          <span id="c-err" style="font-size:12px;color:var(--red);"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="b-vars" class="vars-grid"></div>
+        <div class="stage-box"><div id="b-stage" class="arr-flex"></div></div>
+        <div class="callout">
+          <div>
+            <div style="margin-bottom:4px;">
+              <span id="b-badge" class="phase-tag t-blue"></span>
+              <span id="b-cnt" style="font-size:12px;color:var(--muted);font-family:var(--font-mono);"></span>
+            </div>
+            <div id="b-desc" style="font-size:13.5px;"></div>
+          </div>
+          <div id="b-tl" class="btn-group"></div>
+        </div>
+      </div>
+
+      <div class="grid-exp2-bot">
+        <div class="card">
+          <div class="panel-head" style="padding:10px 14px;">
+            <strong style="font-size:13px;">C 语言核心代码同步执行（search.c）</strong>
+            <span class="pill-mono">find(arr, n, x)</span>
+          </div>
+          <div id="b-code" class="code-body"></div>
+        </div>
+        <div class="card">
+          <div class="panel-head" style="padding:10px 14px;">
+            <strong style="font-size:13px;">结果动态生成过程记录表（实时追加）</strong>
+            <span id="b-res" class="pill-mono">推演中…</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="trace">
+              <thead>
+                <tr><th>轮次</th><th>left</th><th>right</th><th>mid</th><th>a[mid]</th><th style="text-align:left;">分支判断与边界更新</th><th>ans</th></tr>
+              </thead>
+              <tbody id="b-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Theme toggle
+    const themeBtn = document.getElementById("theme-btn");
+    themeBtn.onclick = () => {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+      themeBtn.textContent = dark ? "🌙 深色模式" : "☀️ 浅色模式";
+      renderMap();
+    };
+
+    // Tabs
+    const t1 = document.getElementById("tab-1"), t2 = document.getElementById("tab-2");
+    function setTab(n) {
+      document.getElementById("sec-1").classList.toggle("hidden", n !== 1);
+      document.getElementById("sec-2").classList.toggle("hidden", n !== 2);
+      t1.classList.toggle("active", n === 1);
+      t2.classList.toggle("active", n === 2);
+    }
+    t1.onclick = () => setTab(1);
+    t2.onclick = () => setTab(2);
+
+    // EXP 1 DATA
+    const CITIES = ["南京","无锡","徐州","常州","苏州","南通","连云港","淮安","盐城","扬州","镇江","泰州","宿迁"];
+    const LAND = [[0,9],[0,10],[0,3],[1,3],[1,4],[2,12],[2,6],[3,10],[5,11],[5,8],[6,12],[6,7],[6,8],[7,12],[7,8],[7,9],[8,9],[8,11],[9,11]];
+    const RIVER = [[1,11],[3,11],[4,5],[4,11],[9,10],[10,11]];
+    const ADJ = Array.from({length:13}, () => []);
+    [...LAND, ...RIVER].forEach(([u,v]) => { ADJ[u].push(v); ADJ[v].push(u); });
+    const POS = {
+      2:[105,68], 6:[372,48], 12:[224,122], 7:[322,174], 8:[490,198],
+      9:[360,290], 11:[478,294], 5:[622,342], 0:[226,352], 10:[344,358],
+      3:[418,400], 1:[514,424], 4:[602,440]
+    };
+    const LBL = {
+      2:[-28,5,"end"], 6:[26,5,"start"], 12:[-26,5,"end"], 7:[-26,5,"end"], 8:[26,5,"start"],
+      9:[-26,4,"end"], 11:[26,-12,"start"], 5:[26,5,"start"], 0:[-26,5,"end"],
+      10:[0,34,"middle"], 3:[-22,30,"end"], 1:[-22,30,"end"], 4:[26,5,"start"]
+    };
+    const PAL = {
+      1:{hex:"#dc443e",name:"1 红"}, 2:{hex:"#ee8a2a",name:"2 橙"}, 3:{hex:"#d9b31e",name:"3 黄"},
+      4:{hex:"#2f9e5b",name:"4 绿"}, 5:{hex:"#1ea3aa",name:"5 青"}, 6:{hex:"#356fd0",name:"6 蓝"}, 7:{hex:"#8650ba",name:"7 紫"}
+    };
+    const SOLS = {
+      4:{vec:[1,1,1,2,2,1,2,1,3,2,3,4,3], chg:new Set(), nod:"14", tim:"0.0004", title:"4 色实测着色方案（最少色数，共 11,904 种合法解）"},
+      5:{vec:[1,1,1,2,2,1,2,1,3,2,3,4,5], chg:new Set([12]), nod:"16", tim:"0.0005", title:"5 色实测着色方案（宿迁改涂 5 青，5 色全部用满）"},
+      6:{vec:[1,1,1,2,2,1,2,1,3,2,4,5,6], chg:new Set([10,11,12]), nod:"33", tim:"0.0007", title:"6 色实测着色方案（镇江/泰州/宿迁更新，6 色用满）"},
+      7:{vec:[1,1,1,2,2,1,2,1,3,4,5,6,7], chg:new Set([9,10,11,12]), nod:"139", tim:"0.0021", title:"7 色实测着色方案（扬州至宿迁依次分配新色，7 色用满）"}
+    };
+
+    let curM = 4, selCity = null, dfsStep = 13, dfsT = null;
+    function sEl(tag, a={}) {
+      const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k,v] of Object.entries(a)) e.setAttribute(k, v);
+      return e;
+    }
+    function stopDfs() { if (dfsT) { clearInterval(dfsT); dfsT = null; } document.getElementById("dfs-play").textContent = "▶ 逐市回溯上色演示"; }
+
+    function renderMap() {
+      const s = SOLS[curM];
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      const fg = dark ? "#f1f5f9" : "#0f172a";
+      const link = dark ? "#60a5fa" : "#2563eb";
+      const gridC = dark ? "#283548" : "#e2e8f0";
+      document.querySelectorAll(".m-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.m) === curM));
+      document.getElementById("m-title").textContent = s.title;
+      document.getElementById("k-col").textContent = `${curM} / ${curM}`;
+      document.getElementById("k-nod").textContent = s.nod;
+      document.getElementById("k-tim").textContent = s.tim;
+      document.getElementById("m-prog").textContent = `已着色 ${dfsStep} / 13 市`;
+
+      const svg = document.getElementById("map-svg");
+      svg.innerHTML = "";
+      const defs = sEl("defs");
+      const pat = sEl("pattern", {id:"g", width:32, height:32, patternUnits:"userSpaceOnUse"});
+      pat.appendChild(sEl("path", {d:"M 32 0 L 0 0 0 32", fill:"none", stroke:gridC, "stroke-width":0.7}));
+      defs.appendChild(pat);
+      svg.appendChild(defs);
+      svg.appendChild(sEl("rect", {x:0, y:0, width:720, height:470, rx:12, fill:"url(#g)"}));
+      svg.appendChild(sEl("path", {d:"M 160 390 Q 250 325, 340 326 T 515 352 T 680 398", fill:"none", stroke:"#0ea5e9", "stroke-width":16, "stroke-linecap":"round", opacity:0.15}));
+      const rl = sEl("text", {x:646, y:392, fill:"#0284c7", "font-size":12, "font-weight":700, opacity:0.8});
+      rl.textContent = "长江"; svg.appendChild(rl);
+
+      const fc = selCity !== null ? selCity : (dfsStep > 0 && dfsStep < 13 ? dfsStep - 1 : null);
+      LAND.forEach(([u,v]) => {
+        const hl = fc !== null && (u === fc || v === fc);
+        svg.appendChild(sEl("line", {x1:POS[u][0], y1:POS[u][1], x2:POS[v][0], y2:POS[v][1], stroke:hl?link:"#94a3b8", "stroke-width":hl?3:1.8, "stroke-opacity":fc===null?0.75:(hl?1:0.22)}));
+      });
+      RIVER.forEach(([u,v]) => {
+        const hl = fc !== null && (u === fc || v === fc);
+        svg.appendChild(sEl("line", {x1:POS[u][0], y1:POS[u][1], x2:POS[v][0], y2:POS[v][1], stroke:hl?link:"#14919b", "stroke-width":hl?3:2, "stroke-dasharray":"6 4", "stroke-opacity":fc===null?0.88:(hl?1:0.22)}));
+      });
+
+      for (let i = 0; i < 13; i++) {
+        const [cx, cy] = POS[i];
+        const colOn = i < dfsStep;
+        const cid = s.vec[i];
+        const isChg = colOn && s.chg.has(i);
+        const isNbr = fc !== null && ADJ[fc].includes(i);
+        const dim = fc !== null && fc !== i && !isNbr;
+        const g = sEl("g", {style:"cursor:pointer;", opacity:dim?0.35:1});
+        if (isChg || fc === i) {
+          g.appendChild(sEl("circle", {cx, cy, r:23, fill:"none", stroke:fc===i?fg:link, "stroke-width":2.4, "stroke-dasharray":fc===i?"":"4 2"}));
+        }
+        g.appendChild(sEl("circle", {cx, cy, r:17, fill:colOn?PAL[cid].hex:"#cbd5e1", stroke:"#fff", "stroke-width":2.4, class:"node-circle"}));
+        const t = sEl("text", {x:cx, y:cy+5, "text-anchor":"middle", fill:colOn?"#fff":"#475569", "font-size":13, "font-weight":700});
+        t.textContent = colOn ? cid : "?"; g.appendChild(t);
+        const [dx, dy, anc] = LBL[i];
+        const l = sEl("text", {x:cx+dx, y:cy+dy, "text-anchor":anc, fill:isChg?link:fg, "font-size":13, "font-weight":(isChg||fc===i)?700:600});
+        l.textContent = `${i+1}.${CITIES[i]}`; g.appendChild(l);
+        g.onmouseenter = () => { selCity = i; updateInsp(); renderMap(); };
+        g.onmouseleave = () => { selCity = null; updateInsp(); renderMap(); };
+        svg.appendChild(g);
+      }
+
+      document.getElementById("m-legend").innerHTML =
+        `<div>${Object.entries(PAL).slice(0, curM).map(([,c]) => `<span class="swatch"><span class="dot" style="background:${c.hex}"></span>${c.name}</span>`).join("")}</div>
+         <div>实线：陆地接壤(19) &nbsp;|&nbsp; <span style="color:#14919b;">虚线：隔江相邻(6)</span></div>`;
+
+      const ml = document.getElementById("m-list");
+      ml.innerHTML = CITIES.map((name, i) => {
+        const colOn = i < dfsStep, c = PAL[s.vec[i]], ch = colOn && s.chg.has(i);
+        return `<div class="city-row ${fc===i?"sel":""}" data-c="${i}">
+          <div><span style="color:var(--muted);font-family:var(--font-mono);margin-right:6px;">${String(i+1).padStart(2,"0")}.</span><strong>${name}</strong>${ch?'<span class="tag-chg">变更</span>':""}</div>
+          <div style="font-family:var(--font-mono);"><span class="dot" style="background:${colOn?c.hex:"#cbd5e1"};margin-right:6px;vertical-align:-1px;"></span>${colOn?c.name:"待涂"}</div>
+        </div>`;
+      }).join("");
+      ml.querySelectorAll(".city-row").forEach(r => {
+        r.onmouseenter = () => { selCity = Number(r.dataset.c); updateInsp(); renderMap(); };
+        r.onmouseleave = () => { selCity = null; updateInsp(); renderMap(); };
+      });
+    }
+
+    function updateInsp() {
+      const box = document.getElementById("m-insp");
+      const i = selCity !== null ? selCity : (dfsStep > 0 && dfsStep < 13 ? dfsStep - 1 : null);
+      if (i === null) {
+        box.innerHTML = "悬停或点击左侧任意城市节点（或下方明细行），高亮全部邻接边界并逐一校验颜色不同。";
+        return;
+      }
+      const vec = SOLS[curM].vec, my = PAL[vec[i]];
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--text);">${i+1}. ${CITIES[i]}（度数 ${ADJ[i].length}）</strong>
+        <span style="background:${my.hex};color:#fff;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;">${my.name}</span>
+      </div><div>${ADJ[i].map(v => `<span class="nbr-chip"><span class="dot" style="background:${PAL[vec[v]].hex};width:8px;height:8px;"></span>${CITIES[v]}(${PAL[vec[v]].name})</span>`).join("")}</div>`;
+    }
+
+    document.querySelectorAll(".m-btn").forEach(b => b.onclick = () => { stopDfs(); curM = Number(b.dataset.m); dfsStep = 13; selCity = null; updateInsp(); renderMap(); });
+    document.getElementById("dfs-play").onclick = () => {
+      if (dfsT) { stopDfs(); return; }
+      selCity = null; dfsStep = 0; renderMap();
+      document.getElementById("dfs-play").textContent = "⏸ 暂停上色";
+      dfsT = setInterval(() => { if (dfsStep < 13) { dfsStep++; updateInsp(); renderMap(); } else stopDfs(); }, 480);
+    };
+    document.getElementById("dfs-all").onclick = () => { stopDfs(); dfsStep = 13; selCity = null; updateInsp(); renderMap(); };
+
+    // EXP 2 DATA
+    const CODE = [
+      "int find(int arr[], int n, int x) {",
+      "    int left = 0, right = n - 1, ans = -1;",
+      "    while (left <= right) {",
+      "        int mid = left + (right - left) / 2;",
+      "        if (arr[mid] <= x) {",
+      "            ans = arr[mid];   /* 记录候选解 */",
+      "            left = mid + 1;   /* 向右半区试探 */",
+      "        } else {",
+      "            right = mid - 1;  /* 向左半区收缩 */",
+      "        }",
+      "    }",
+      "    return ans;",
+      "}"
+    ];
+    const PRESETS = [
+      {arr:[1,2,3,4,6], x:5}, {arr:[1,2,3,4,6], x:1}, {arr:[1,2,3,4,6], x:3},
+      {arr:[2,5,8,12,20], x:1}, {arr:[2,5,8,12,20], x:20}, {arr:[2,5,8,12,20], x:99},
+      {arr:[3,9,14,21,28,35,40,48,56,70], x:42}
+    ];
+    let bArr = [1,2,3,4,6], bX = 5, bPre = 0, bSteps = [], bIdx = 0, bT = null;
+
+    function buildSteps(arr, x) {
+      const st = [], rows = [];
+      let L = 0, R = arr.length - 1, ans = -1, aIdx = -1, rd = 1;
+      st.push({lbl:"初始化", L, R, M:null, ans, aIdx, cl:[1], tone:"t-blue", badge:"初始化区间",
+        desc:`初始化 left = 0, right = ${R}, ans = -1；准备在 n = ${arr.length} 的递增序列中查找最后一个 ≤ ${x} 的元素。`, rows:[]});
+      while (L <= R) {
+        const M = L + Math.floor((R - L) / 2), v = arr[M], ok = v <= x;
+        st.push({lbl:`R${rd}判别`, L, R, M, ans, aIdx, cl:[2,3,4], tone:ok?"t-green":"t-amber", badge:`第 ${rd} 轮 · 中点比较`,
+          desc:`mid = ${L} + (${R}-${L})/2 = ${M}，a[${M}] = ${v} ${ok?"≤":">"} ${x}（${ok?"满足条件，记录并右移":"偏大，向左收缩"}）。`, rows:[...rows]});
+        const pL = L, pR = R;
+        if (ok) {
+          ans = v; aIdx = M; L = M + 1;
+          rows.push({rd, L:pL, R:pR, M, v, act:`${v} ≤ ${x}，记 ans=${ans}，left=${L}`, ans});
+          st.push({lbl:`R${rd}右移`, L, R, M, ans, aIdx, cl:[5,6], tone:"t-green", badge:`第 ${rd} 轮 · 记录 ans 并右移`,
+            desc:`刷新候选解 ans = ${ans}，令 left = mid + 1 = ${L}，继续向右半区寻找更大的合法值。`, rows:[...rows]});
+        } else {
+          R = M - 1;
+          rows.push({rd, L:pL, R:pR, M, v, act:`${v} > ${x}，偏大，right=${R}`, ans});
+          st.push({lbl:`R${rd}左缩`, L, R, M, ans, aIdx, cl:[8], tone:"t-amber", badge:`第 ${rd} 轮 · 舍弃右半区`,
+            desc:`右侧均大于 ${x}，ans 保持 ${ans}，令 right = mid - 1 = ${R}，收缩至左半区。`, rows:[...rows]});
+        }
+        rd++;
+      }
+      st.push({lbl:"返回", L, R, M:null, ans, aIdx, cl:[11], tone:ans===-1?"t-red":"t-green",
+        badge:ans===-1?"循环结束 · 返回 -1":`循环结束 · 返回 ans = ${ans}`,
+        desc:ans===-1?`left(${L}) > right(${R}) 退出循环；全部元素均大于 ${x}，返回 -1。`:`left(${L}) > right(${R}) 退出循环；输出最终结果 ans = ${ans}（下标 [${aIdx}]）。`,
+        rows:[...rows], done:true});
+      return st;
+    }
+    function stopBs() { if (bT) { clearInterval(bT); bT = null; } document.getElementById("b-play").textContent = "▶ 自动播放"; }
+    function loadBs(arr, x, pre=-1) {
+      stopBs(); bArr = arr; bX = x; bPre = pre; bSteps = buildSteps(arr, x); bIdx = 0;
+      document.getElementById("c-arr").value = arr.join(", ");
+      document.getElementById("c-x").value = String(x);
+      document.getElementById("c-err").textContent = "";
+      renderBs();
+    }
+    function renderBs() {
+      document.querySelectorAll(".p-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.p) === bPre));
+      const st = bSteps[bIdx], mv = st.M !== null ? bArr[st.M] : "—";
+      const vs = [["目标 x", bX, "var(--primary)"], ["left", st.L, "#2563eb"], ["right", st.R, "var(--purple)"],
+        ["mid", st.M!==null?st.M:"—", "var(--amber)"], ["a[mid]", mv, "var(--text)"],
+        ["ans", st.ans, st.ans!==-1?"var(--green)":"var(--red)"]];
+      document.getElementById("b-vars").innerHTML = vs.map(([k,v,c]) =>
+        `<div class="var-box"><span class="vk">${k}</span><span class="vv" style="color:${c}">${v}</span></div>`).join("");
+
+      document.getElementById("b-stage").innerHTML = bArr.map((v, i) => {
+        const inW = i >= st.L && i <= st.R, isM = i === st.M, isA = i === st.aIdx;
+        let cls = "cell dim";
+        if (isM) cls = st.tone === "t-amber" ? "cell mid-hi" : "cell mid-ok";
+        else if (inW) cls = "cell win";
+        else if (isA) cls = "cell ans-keep";
+        const top = [];
+        if (i === st.L) top.push('<span class="ptr ptr-l">L</span>');
+        if (i === st.M) top.push('<span class="ptr ptr-m">mid</span>');
+        if (i === st.R) top.push('<span class="ptr ptr-r">R</span>');
+        const bot = isA ? '<span class="ptr ptr-a">ans</span>' : `<span style="font-size:12px;color:var(--muted);font-family:var(--font-mono);">[${i}]</span>`;
+        return `<div class="cell-col"><div class="ptr-row">${top.join("")}</div><div class="${cls}">${v}</div><div class="ptr-row">${bot}</div></div>`;
+      }).join("");
+
+      const bd = document.getElementById("b-badge");
+      bd.className = `phase-tag ${st.tone}`; bd.textContent = st.badge;
+      document.getElementById("b-cnt").textContent = `步骤 ${bIdx+1} / ${bSteps.length}`;
+      document.getElementById("b-desc").textContent = st.desc;
+
+      const tl = document.getElementById("b-tl");
+      tl.innerHTML = bSteps.map((s, idx) => `<button class="btn ${idx===bIdx?"active":""}" data-s="${idx}" style="padding:4px 9px;font-size:12px;">${s.lbl}</button>`).join("");
+      tl.querySelectorAll("button").forEach(b => b.onclick = () => { stopBs(); bIdx = Number(b.dataset.s); renderBs(); });
+
+      document.getElementById("b-code").innerHTML = CODE.map((ln, li) =>
+        `<div class="code-ln ${st.cl.includes(li)?"on":""}"><span class="ln-num">${li+1}</span><span>${ln.replace(/</g,"&lt;")}</span></div>`).join("");
+
+      const tb = document.getElementById("b-tbody");
+      tb.innerHTML = st.rows.length === 0
+        ? `<tr><td colspan="7" style="padding:24px;color:var(--muted);font-family:var(--font-sans);">尚未完成第 1 轮迭代，点击“下一步”或“自动播放”查看动态生成过程。</td></tr>`
+        : st.rows.map((r, ri) => `<tr class="${ri===st.rows.length-1?"latest":""}">
+            <td>${r.rd}</td><td style="color:#2563eb;">${r.L}</td><td style="color:var(--purple);">${r.R}</td>
+            <td style="color:var(--amber);font-weight:700;">${r.M}</td><td><strong>${r.v}</strong></td>
+            <td class="act">${r.act}</td><td style="font-weight:700;color:${r.ans!==-1?"var(--green)":"var(--red)"};">${r.ans}</td>
+          </tr>`).join("");
+
+      const rp = document.getElementById("b-res");
+      rp.textContent = st.done ? `最终输出：${st.ans}` : `已记录 ${st.rows.length} 轮`;
+      document.getElementById("b-prev").disabled = bIdx === 0;
+      document.getElementById("b-next").disabled = bIdx === bSteps.length - 1;
+    }
+
+    document.querySelectorAll(".p-btn").forEach(b => b.onclick = () => { const i = Number(b.dataset.p); loadBs(PRESETS[i].arr, PRESETS[i].x, i); });
+    document.getElementById("c-run").onclick = () => {
+      const nums = document.getElementById("c-arr").value.trim().split(/[,，\s]+/).filter(Boolean).map(Number);
+      const x = Number(document.getElementById("c-x").value);
+      const err = document.getElementById("c-err");
+      if (!nums.length || nums.some(Number.isNaN) || Number.isNaN(x)) { err.textContent = "请输入有效整数序列和目标 x"; return; }
+      if (nums.length > 14) { err.textContent = "建议不超过 14 个元素"; return; }
+      for (let i = 1; i < nums.length; i++) if (nums[i] < nums[i-1]) { err.textContent = "序列必须递增（非降序）"; return; }
+      loadBs(nums, x, -1);
+    };
+    document.getElementById("b-prev").onclick = () => { stopBs(); if (bIdx > 0) { bIdx--; renderBs(); } };
+    document.getElementById("b-next").onclick = () => { stopBs(); if (bIdx < bSteps.length - 1) { bIdx++; renderBs(); } };
+    document.getElementById("b-reset").onclick = () => { stopBs(); bIdx = 0; renderBs(); };
+    document.getElementById("b-play").onclick = () => {
+      if (bT) { stopBs(); return; }
+      if (bIdx >= bSteps.length - 1) bIdx = 0;
+      renderBs();
+      document.getElementById("b-play").textContent = "⏸ 暂停";
+      bT = setInterval(() => { if (bIdx < bSteps.length - 1) { bIdx++; renderBs(); } else stopBs(); }, Number(document.getElementById("b-speed").value));
+    };
+
+    renderMap();
+    loadBs(PRESETS[0].arr, PRESETS[0].x, 0);
+  </script>
+</body>
+</html>

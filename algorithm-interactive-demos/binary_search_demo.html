@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2.5 min-w-0">
+    <!-- Single compact control row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <label class="text-[var(--muted-foreground)] shrink-0">用例</label>
+        <select id="preset" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] text-xs max-w-[180px] sm:max-w-none">
+          <option value="0">教材样例：a={1,2,3,4,6}, x=5</option>
+          <option value="1">教材样例：a={1,2,3,4,6}, x=1</option>
+          <option value="2">教材样例：a={1,2,3,4,6}, x=3</option>
+          <option value="3">边界测试：a={2,5,8,12,20}, x=1 (无解)</option>
+          <option value="4">边界测试：a={2,5,8,12,20}, x=20</option>
+          <option value="5">边界测试：a={2,5,8,12,20}, x=99</option>
+          <option value="6">进阶演示：n=10 序列, x=42</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-play" class="px-2.5 py-1 rounded font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity">▶ 播放</button>
+        <button id="btn-prev" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]">上步</button>
+        <button id="btn-next" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)]">下步</button>
+        <button id="btn-reset" class="px-2 py-1 rounded border border-[var(--card-border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">重置</button>
+      </div>
+    </div>
+
+    <!-- Live variable state strip -->
+    <div id="vars-bar" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-xs font-mono tabular-nums"></div>
+
+    <!-- Dynamic Array & Pointer Stage -->
+    <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] px-3 py-3 overflow-x-auto">
+      <div id="array-stage" class="flex items-center justify-center gap-2 min-w-max py-2"></div>
+    </div>
+
+    <!-- Dynamic Step Explanation + Timeline -->
+    <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="step-badge" class="px-2 py-0.5 rounded font-semibold bg-[var(--primary)]/15 text-[var(--link)]"></span>
+        <div id="timeline" class="flex items-center gap-1 flex-wrap"></div>
+      </div>
+      <div id="step-desc" class="text-xs leading-relaxed text-[var(--foreground)]"></div>
+      <div id="code-snippet" class="text-xs font-mono text-[var(--muted-foreground)] bg-[var(--background)]/60 rounded px-2.5 py-1.5 border border-[var(--card-border)] truncate"></div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = [
+      { arr: [1, 2, 3, 4, 6], x: 5 },
+      { arr: [1, 2, 3, 4, 6], x: 1 },
+      { arr: [1, 2, 3, 4, 6], x: 3 },
+      { arr: [2, 5, 8, 12, 20], x: 1 },
+      { arr: [2, 5, 8, 12, 20], x: 20 },
+      { arr: [2, 5, 8, 12, 20], x: 99 },
+      { arr: [3, 9, 14, 21, 28, 35, 40, 48, 56, 70], x: 42 }
+    ];
+
+    function buildTrace(arr, x) {
+      const steps = [];
+      let left = 0, right = arr.length - 1, ans = -1, ansIdx = -1;
+      steps.push({
+        tag: "初始化",
+        left, right, mid: null, ans, ansIdx,
+        phase: "init",
+        desc: `初始化搜索区间 [${left}, ${right}]，候选结果 ans = -1，目标值 x = ${x}。`,
+        code: `left = 0; right = ${right}; ans = -1;`
+      });
+
+      let round = 1;
+      while (left <= right) {
+        const mid = left + Math.floor((right - left) / 2);
+        const val = arr[mid];
+        const ok = val <= x;
+        steps.push({
+          tag: `第${round}轮·判别`,
+          left, right, mid, ans, ansIdx,
+          phase: ok ? "hit" : "miss",
+          desc: ok
+            ? `计算 mid = ${left} + (${right} - ${left}) / 2 = ${mid}；判断 arr[${mid}] = ${val} ≤ ${x} 成立！`
+            : `计算 mid = ${left} + (${right} - ${left}) / 2 = ${mid}；判断 arr[${mid}] = ${val} > ${x}（偏大）。`,
+          code: ok
+            ? `if (arr[${mid}] <= ${x}) // ${val} <= ${x} 为真，准备记录并右移`
+            : `else // arr[${mid}]=${val} > ${x}，准备向左收缩`
+        });
+
+        if (ok) {
+          ans = val;
+          ansIdx = mid;
+          left = mid + 1;
+          steps.push({
+            tag: `第${round}轮·更新`,
+            left, right, mid, ans, ansIdx,
+            phase: "update_left",
+            desc: `先记录候选解 ans = ${ans}，再令 left = mid + 1 = ${left}，继续向右半区间试探更大的合法元素。`,
+            code: `ans = arr[${mid}] (${ans}); left = ${mid} + 1 (${left});`
+          });
+        } else {
+          right = mid - 1;
+          steps.push({
+            tag: `第${round}轮·收缩`,
+            left, right, mid, ans, ansIdx,
+            phase: "update_right",
+            desc: `右侧区间均大于 ${x}，保持 ans = ${ans}，令 right = mid - 1 = ${right}，收缩至左半区间。`,
+            code: `right = ${mid} - 1 (${right}); // ans 仍为 ${ans}`
+          });
+        }
+        round++;
+      }
+
+      steps.push({
+        tag: "返回结果",
+        left, right, mid: null, ans, ansIdx,
+        phase: "done",
+        desc: ans === -1
+          ? `此时 left(${left}) > right(${right})，while 循环结束；因从未命中，返回初值 ans = -1（无小于等于 ${x} 的元素）。`
+          : `此时 left(${left}) > right(${right})，while 循环结束；最终输出 ans = ${ans}（位于下标 [${ansIdx}]）。`,
+        code: `return ${ans}; // 结束查找`
+      });
+      return steps;
+    }
+
+    let curPreset = 0;
+    let steps = [];
+    let stepIdx = 0;
+    let timer = null;
+
+    function stopPlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      document.getElementById("btn-play").textContent = "▶ 播放";
+    }
+
+    function loadPreset(idx) {
+      stopPlay();
+      curPreset = idx;
+      const { arr, x } = PRESETS[idx];
+      steps = buildTrace(arr, x);
+      stepIdx = 0;
+      render();
+    }
+
+    function render() {
+      const { arr, x } = PRESETS[curPreset];
+      const st = steps[stepIdx];
+
+      // Variables bar
+      const midVal = st.mid !== null ? arr[st.mid] : "—";
+      const vars = [
+        ["target x", x, "text-[var(--link)]"],
+        ["left", st.left, "text-blue-600 dark:text-blue-400"],
+        ["right", st.right, "text-purple-600 dark:text-purple-400"],
+        ["mid", st.mid !== null ? st.mid : "—", "text-amber-600 dark:text-amber-400"],
+        ["arr[mid]", midVal, "text-[var(--foreground)]"],
+        ["ans", st.ans, st.ans !== -1 ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-rose-600 dark:text-rose-400 font-bold"]
+      ];
+      document.getElementById("vars-bar").innerHTML = vars.map(([k, v, cls]) =>
+        `<div class="rounded border border-[var(--card-border)] bg-[var(--card)] px-2 py-1 flex items-center justify-between">
+          <span class="text-[var(--muted-foreground)]">${k}</span>
+          <span class="${cls}">${v}</span>
+        </div>`
+      ).join("");
+
+      // Array boxes
+      const stage = document.getElementById("array-stage");
+      stage.innerHTML = arr.map((val, i) => {
+        const inWindow = i >= st.left && i <= st.right;
+        const isMid = i === st.mid;
+        const isAns = i === st.ansIdx;
+        let boxCls = "border-[var(--card-border)] bg-[var(--background)]/40 text-[var(--muted-foreground)] opacity-45";
+        if (isMid) {
+          boxCls = st.phase === "miss" || st.phase === "update_right"
+            ? "border-amber-500 bg-amber-500/15 text-[var(--foreground)] ring-2 ring-amber-500/30"
+            : "border-emerald-500 bg-emerald-500/15 text-[var(--foreground)] ring-2 ring-emerald-500/30";
+        } else if (inWindow) {
+          boxCls = "border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)]";
+        } else if (isAns) {
+          boxCls = "border-emerald-500/70 bg-emerald-500/10 text-[var(--foreground)] opacity-90";
+        }
+
+        const topTags = [];
+        if (i === st.left) topTags.push(`<span class="px-1 rounded bg-blue-600 text-white text-[11px]">L</span>`);
+        if (i === st.mid) topTags.push(`<span class="px-1 rounded bg-amber-600 text-white text-[11px]">M</span>`);
+        if (i === st.right) topTags.push(`<span class="px-1 rounded bg-purple-600 text-white text-[11px]">R</span>`);
+
+        const ansTag = isAns
+          ? `<span class="px-1.5 rounded bg-emerald-600 text-white text-[11px]">ans</span>`
+          : `<span class="text-[11px] text-[var(--muted-foreground)]">[${i}]</span>`;
+
+        return `<div class="flex flex-col items-center gap-1 min-w-[44px]">
+          <div class="h-4 flex items-center gap-0.5">${topTags.join("")}</div>
+          <div class="w-11 h-10 rounded-md border-2 flex items-center justify-center font-mono font-bold text-sm transition-all ${boxCls}">${val}</div>
+          <div class="h-4 flex items-center">${ansTag}</div>
+        </div>`;
+      }).join("");
+
+      // Explanation & Timeline
+      document.getElementById("step-badge").textContent = `${st.tag} (${stepIdx + 1}/${steps.length})`;
+      document.getElementById("step-desc").textContent = st.desc;
+      document.getElementById("code-snippet").textContent = st.code;
+
+      document.getElementById("timeline").innerHTML = steps.map((s, idx) => {
+        const active = idx === stepIdx;
+        return `<button data-step="${idx}" class="tl-btn px-1.5 py-0.5 rounded text-[11px] border transition-colors ${
+          active
+            ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold"
+            : "border-[var(--card-border)] text-[var(--muted-foreground)] hover:border-[var(--primary)]"
+        }">${idx + 1}</button>`;
+      }).join("");
+
+      document.querySelectorAll(".tl-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          stopPlay();
+          stepIdx = Number(btn.dataset.step);
+          render();
+        });
+      });
+
+      document.getElementById("btn-prev").disabled = stepIdx === 0;
+      document.getElementById("btn-next").disabled = stepIdx === steps.length - 1;
+    }
+
+    document.getElementById("preset").addEventListener("change", e => loadPreset(Number(e.target.value)));
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      stopPlay();
+      if (stepIdx > 0) { stepIdx--; render(); }
+    });
+    document.getElementById("btn-next").addEventListener("click", () => {
+      stopPlay();
+      if (stepIdx < steps.length - 1) { stepIdx++; render(); }
+    });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      stopPlay();
+      stepIdx = 0;
+      render();
+    });
+    document.getElementById("btn-play").addEventListener("click", () => {
+      if (timer) {
+        stopPlay();
+        return;
+      }
+      if (stepIdx >= steps.length - 1) stepIdx = 0;
+      render();
+      document.getElementById("btn-play").textContent = "⏸ 暂停";
+      timer = setInterval(() => {
+        if (stepIdx < steps.length - 1) {
+          stepIdx++;
+          render();
+        } else {
+          stopPlay();
+        }
+      }, 1300);
+    });
+
+    loadPreset(0);
+  </script>
+</body>
+</html>
