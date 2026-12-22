@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<model version="NetLogo 7.0.4" snapToGrid="true">
+  <code><![CDATA[; ==================================================
+; 模型：实验二（第2课时）—— 适应度函数改造：任务A（回文串）
+; 改造内容：
+;   1. 替换 to-report fitness 为回文匹配度（镜像位置相同字符个数）
+;   2. 终止条件最大适应度 = length target（全回文即满分）
+; ==================================================
+
+globals [
+  target            ; 目标串（仅用于确定个体长度）
+  generation        ; 当前代数
+  best-individual   ; 历代最优个体（字符列表）
+  best-fitness      ; 历代最优适应度
+]
+
+turtles-own [
+  chromosome        ; 每只海龟保存一个个体（字符列表）
+]
+
+; ---------- 工具函数 ----------
+to-report random-char
+  report item (random 27) "ABCDEFGHIJKLMNOPQRSTUVWXYZ "
+end
+
+to-report chars-of [s]
+  report n-values (length s) [ [i] -> item i s ]
+end
+
+; ---------- 任务A 适应度：镜像位置相同字符的个数（回文程度） ----------
+to-report fitness [ind]
+  report length filter [ [b] -> b ]
+    (map [ [a b] -> a = b ] ind reverse ind)
+end
+
+; ---------- 算子1 锦标赛选择：随机3选最优 ----------
+to-report select-parent
+  let best-item [chromosome] of one-of turtles
+  repeat 2 [
+    let cand [chromosome] of one-of turtles
+    if fitness cand > fitness best-item [ set best-item cand ]
+  ]
+  report best-item
+end
+
+; ---------- 算子2 单点交叉 ----------
+to-report crossover [p1 p2]
+  if random-float 1 > crossover-rate [ report p1 ]
+  let cut 1 + random (length p1 - 1)
+  report sentence (sublist p1 0 cut) (sublist p2 cut length p2)
+end
+
+; ---------- 算子3 逐字符变异 ----------
+to-report mutate [ind]
+  report map [ [c] ->
+    ifelse-value (random-float 1 < mutation-rate) [ random-char ] [ c ]
+  ] ind
+end
+
+; ---------- 初始化 setup ----------
+to setup
+  clear-all
+  if target-string = "" [
+    user-message "请设置目标字符串（用于决定回文串长度）"
+    stop
+  ]
+  set target chars-of target-string
+  resize-world 0 (length target) -6 6
+  set generation 0
+  set best-fitness 0
+  set best-individual []
+  create-turtles pop-size [
+    set chromosome n-values (length target) [ random-char ]
+    set shape "circle"
+    set size 0.7
+  ]
+  update-best
+  layout-turtles
+  reset-ticks
+end
+
+; ---------- 主循环 go ----------
+to go
+  update-best
+  do-plots
+  ; 终止判定：回文串满分 = length target
+  if best-fitness = length target [
+    user-message (word "第 " generation " 代收敛！回文串：" best-string)
+    stop
+  ]
+  if generation >= 2000 [
+    user-message "超过 2000 代仍未收敛，请检查参数"
+    stop
+  ]
+  ; 精英保留，精英不参与变异
+  let next (list best-individual)
+  while [length next < pop-size] [
+    let p1 select-parent
+    let p2 select-parent
+    let child crossover p1 p2
+    set next lput (mutate child) next
+  ]
+  ask turtles [
+    set chromosome item who next
+  ]
+  set generation generation + 1
+  update-best
+  layout-turtles
+  tick
+end
+
+; ---------- 辅助过程 ----------
+to update-best
+  set best-individual [chromosome] of max-one-of turtles [fitness chromosome]
+  set best-fitness fitness best-individual
+end
+
+to layout-turtles
+  ask turtles [
+    set xcor fitness chromosome
+    set ycor (random 11) - 5
+    set color scale-color red (fitness chromosome) 0 (length target)
+  ]
+end
+
+to do-plots
+  set-current-plot "适应度曲线"
+  set-current-plot-pen "最优"
+  plot best-fitness
+  set-current-plot-pen "平均"
+  plot mean [fitness chromosome] of turtles
+end
+
+to-report best-string
+  if empty? best-individual [
+    report "请先点击 setup"
+  ]
+  let res ""
+  foreach best-individual [ [c] -> set res word res c ]
+  report res
+end
+
+to-report mean-fitness
+  if not any? turtles [ report 0 ]
+  report mean [fitness chromosome] of turtles
+end
+]]></code>
+  <widgets>
+    <view x="310" wrappingAllowedX="true" y="10" frameRate="30.0" minPycor="-6" height="280" showTickCounter="true" patchSize="20.0" fontSize="10" wrappingAllowedY="true" width="580" tickCounterLabel="ticks" maxPycor="6" updateMode="1" maxPxcor="28" minPxcor="0"></view>
+    <input x="10" multiline="false" y="10" height="60" variable="target-string" type="string" width="285">HELLO GA</input>
+    <slider x="10" step="10" y="80" max="300" width="285" display="pop-size" height="50" min="10" direction="Horizontal" default="100.0" variable="pop-size"></slider>
+    <slider x="10" step="0.001" y="140" max="0.5" width="285" display="mutation-rate" height="50" min="0" direction="Horizontal" default="0.01" variable="mutation-rate"></slider>
+    <slider x="10" step="0.05" y="200" max="1" width="285" display="crossover-rate" height="50" min="0" direction="Horizontal" default="0.7" variable="crossover-rate"></slider>
+    <button x="10" y="260" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="135" display="setup">setup</button>
+    <button x="160" y="260" height="40" disableUntilTicks="true" forever="true" kind="Observer" width="135" display="go">go</button>
+    <monitor x="10" precision="0" y="310" height="60" fontSize="12" width="135" display="generation">generation</monitor>
+    <monitor x="160" precision="0" y="310" height="60" fontSize="12" width="135" display="best-fitness">best-fitness</monitor>
+    <monitor x="10" precision="0" y="380" height="60" fontSize="12" width="285" display="best-string">best-string</monitor>
+    <plot x="310" autoPlotX="true" yMax="10.0" autoPlotY="true" yAxis="适应度" y="300" xMin="0.0" height="230" legend="true" xMax="10.0" yMin="0.0" width="580" xAxis="代数" display="适应度曲线">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="最优" color="-2674135" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+      <pen interval="1.0" mode="0" display="平均" color="-13345367" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+  </widgets>
+  <info><![CDATA[## 实验二 任务A：回文串适应度函数改造
+仅修改 `fitness` 适应度函数，将目标从匹配给定字符串改为演化出任意回文串，体现“编码与适应度分离”的设计思想。
+]]></info>
+  <turtleShapes>
+    <shape name="default" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="150" y="5"></point>
+        <point x="40" y="250"></point>
+        <point x="150" y="205"></point>
+        <point x="260" y="250"></point>
+      </polygon>
+    </shape>
+    <shape name="circle" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+    </shape>
+  </turtleShapes>
+  <linkShapes>
+    <shape name="default" curviness="0.0">
+      <lines>
+        <line x="-0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+        <line x="0.0" visible="true">
+          <dash value="1.0"></dash>
+          <dash value="0.0"></dash>
+        </line>
+        <line x="0.2" visible="false">
+          <dash value="0.0"></dash>
+          <dash value="1.0"></dash>
+        </line>
+      </lines>
+      <indicator>
+        <shape name="link direction" rotatable="true" editableColorIndex="0">
+          <line endX="90" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+          <line endX="210" startY="150" marked="true" color="-1920102913" endY="180" startX="150"></line>
+        </shape>
+      </indicator>
+    </shape>
+  </linkShapes>
+  <experiments>
+    <experiment name="TaskA_Palindrome" repetitions="3" sequentialRunOrder="true" runMetricsEveryStep="false" timeLimit="2005">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition><![CDATA[best-fitness = length target or generation >= 2000]]></exitCondition>
+      <metrics>
+        <metric>generation</metric>
+        <metric>best-fitness</metric>
+        <metric>best-string</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="target-string">
+          <value value="&quot;HELLO GA&quot;"></value>
+          <value value="&quot;HELLO WORLD&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pop-size">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="mutation-rate">
+          <value value="0.01"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="crossover-rate">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+    <experiment name="TaskA_Curve" repetitions="1" sequentialRunOrder="true" runMetricsEveryStep="true" timeLimit="2005">
+      <setup>setup</setup>
+      <go>go</go>
+      <exitCondition><![CDATA[best-fitness = length target or generation >= 2000]]></exitCondition>
+      <metrics>
+        <metric>generation</metric>
+        <metric>best-fitness</metric>
+        <metric>mean-fitness</metric>
+        <metric>best-string</metric>
+      </metrics>
+      <constants>
+        <enumeratedValueSet variable="target-string">
+          <value value="&quot;HELLO WORLD&quot;"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="pop-size">
+          <value value="100"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="mutation-rate">
+          <value value="0.01"></value>
+        </enumeratedValueSet>
+        <enumeratedValueSet variable="crossover-rate">
+          <value value="0.7"></value>
+        </enumeratedValueSet>
+      </constants>
+    </experiment>
+  </experiments>
+  <previewCommands>setup repeat 50 [ go ]</previewCommands>
+</model>
