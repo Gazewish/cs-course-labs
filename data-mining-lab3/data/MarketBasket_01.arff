@@ -1,0 +1,20 @@
+@relation 'MarketBasket-weka.filters.unsupervised.attribute.RenameNominalValues-Rfirst-last-NYes:1,No:0'
+
+@attribute Book {1,0}
+@attribute Sneaker {1,0}
+@attribute Earphone {1,0}
+@attribute DVD {1,0}
+@attribute Juice {1,0}
+
+@data
+
+1,1,1,1,1
+1,1,1,1,0
+0,1,1,0,0
+0,1,0,1,1
+0,0,1,1,0
+1,0,1,1,0
+1,0,1,1,1
+0,1,0,1,1
+0,0,1,1,1
+1,0,0,0,1
