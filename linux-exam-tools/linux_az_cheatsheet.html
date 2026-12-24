@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Linux 上机考试 A–Z 极速速查手册（Ubuntu root 零依赖大字版）</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 8mm 9mm 10mm 9mm;
+    @bottom-center {
+      content: "Linux 上机考试 A–Z 速查手册（Ubuntu root 零依赖大字版）  ·  第 " counter(page) " 页 / 共 " counter(pages) " 页";
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 8pt;
+      color: #444;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size: 9pt;
+    line-height: 1.36;
+    color: #111;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 顶部封面条 */
+  .doc-header {
+    border: 2px solid #111;
+    border-radius: 5px;
+    padding: 6px 10px;
+    margin-bottom: 5px;
+    background: #f4f5f7;
+  }
+  .doc-title {
+    font-size: 14pt;
+    font-weight: 800;
+    margin: 0 0 2px 0;
+    color: #000;
+  }
+  .doc-sub {
+    font-size: 8.4pt;
+    color: #222;
+    margin: 0 0 4px 0;
+  }
+  .tips-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    font-size: 8.1pt;
+    border-top: 1px dashed #888;
+    padding-top: 3.5px;
+  }
+  .tips-grid span { white-space: nowrap; }
+
+  /* 字母速览目录条（单行对齐） */
+  .az-nav {
+    background: #181818;
+    color: #fff;
+    padding: 3.5px 6px;
+    border-radius: 4px;
+    font-size: 7.9pt;
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .az-nav .hl {
+    display: inline-block;
+    background: #fff;
+    color: #000;
+    padding: 0 4px;
+    border-radius: 2px;
+    margin-right: 3px;
+  }
+
+  /* 大区横幅 */
+  .part-banner {
+    background: #111;
+    color: #fff;
+    padding: 3.5px 9px;
+    font-size: 10pt;
+    font-weight: 800;
+    border-radius: 3px;
+    margin: 6px 0 3px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* 字母横幅（内嵌为 thead 或紧贴表格，永不孤立） */
+  .alpha-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 5px;
+    table-layout: fixed;
+  }
+  .alpha-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .alpha-table thead {
+    display: table-header-group;
+  }
+  .alpha-head-cell {
+    background: #202020;
+    color: #fff;
+    padding: 3px 9px;
+    border: 1px solid #202020;
+    text-align: left;
+  }
+  .alpha-head-flex {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .alpha-letter {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 12.5pt;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+  }
+  .alpha-list {
+    font-family: "Consolas", "Cascadia Mono", monospace;
+    font-size: 8.3pt;
+    color: #e6e6e6;
+    font-weight: 600;
+  }
+
+  .keep-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .sub-title {
+    font-size: 9pt;
+    font-weight: 800;
+    color: #000;
+    border-left: 3.5px solid #111;
+    padding-left: 6px;
+    margin: 5px 0 2.5px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* 通用表格 */
+  table.std {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 4px;
+    table-layout: fixed;
+  }
+  table.std thead {
+    display: table-header-group;
+  }
+  table.std tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #8c8c8c;
+    padding: 3px 5.5px;
+    vertical-align: top;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  th {
+    background: #e9ecef;
+    font-weight: 800;
+    font-size: 8.3pt;
+    text-align: left;
+    color: #000;
+  }
+
+  /* 列宽 */
+  .col-cmd { width: 15.5%; background: #fafafa; }
+  .col-code { width: 55.5%; background: #fff; }
+  .col-desc { width: 29%; background: #fff; }
+
+  .col-sym { width: 20%; background: #fafafa; }
+  .col-sym-code { width: 50%; }
+  .col-sym-desc { width: 30%; }
+
+  /* 命令名标签 */
+  .cmd-name {
+    font-family: "Consolas", "Cascadia Mono", "Courier New", monospace;
+    font-size: 10.8pt;
+    font-weight: 800;
+    color: #000;
+    display: block;
+    line-height: 1.24;
+  }
+  .cmd-tag {
+    font-size: 7.7pt;
+    color: #333;
+    display: block;
+    margin-top: 1px;
+    line-height: 1.22;
+  }
+  .warn-badge {
+    display: inline-block;
+    font-size: 7.2pt;
+    font-weight: 800;
+    border: 1px solid #000;
+    padding: 0 3px;
+    border-radius: 2px;
+    margin-top: 2px;
+    background: #eaeaea;
+  }
+
+  /* 可直接照敲的代码块 */
+  .code-line {
+    font-family: "Consolas", "Cascadia Mono", "Courier New", monospace;
+    font-size: 9.2pt;
+    font-weight: 700;
+    background: #f3f5f8;
+    border-left: 2.5px solid #333;
+    padding: 2px 5.5px;
+    margin: 2px 0;
+    display: block;
+    color: #000;
+    line-height: 1.32;
+    white-space: pre-wrap;
+  }
+  .code-line:first-child { margin-top: 0; }
+  .code-line:last-child { margin-bottom: 0; }
+
+  /* 代码行内注释（细字浅灰，绝不抢戏、尽量同行） */
+  .cm {
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 7.8pt;
+    font-weight: 400;
+    color: #555;
+  }
+  .sec-cm {
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 8pt;
+    font-weight: 700;
+    color: #222;
+    display: block;
+    margin: 2.5px 0 1px 0;
+  }
+  .sec-cm:first-child { margin-top: 0; }
+
+  code {
+    font-family: "Consolas", "Cascadia Mono", "Courier New", monospace;
+    font-size: 8.4pt;
+    font-weight: 700;
+    background: #eef0f3;
+    padding: 0 2.5px;
+    border-radius: 2px;
+    color: #000;
+  }
+
+  .kbd {
+    font-family: "Consolas", monospace;
+    font-size: 8pt;
+    font-weight: 800;
+    border: 1px solid #444;
+    border-radius: 2.5px;
+    padding: 0 2.5px;
+    background: #f4f4f4;
+    display: inline-block;
+  }
+
+  .opt-list {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+    font-size: 8.2pt;
+    line-height: 1.33;
+  }
+  .opt-list li { margin-bottom: 1.2px; }
+  .opt-list li:last-child { margin-bottom: 0; }
+
+  .kbd-table th, .kbd-table td {
+    padding: 2.4px 5px;
+    font-size: 8.1pt;
+  }
+  .cfg-table td {
+    padding: 2.6px 5.5px;
+    font-size: 8.2pt;
+  }
+
+  /* 置顶区后 A-Z 列说明条 */
+  .col-legend {
+    display: flex;
+    background: #eceff2;
+    border: 1px solid #8c8c8c;
+    font-size: 8.2pt;
+    font-weight: 800;
+    margin-bottom: 4px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .col-legend div { padding: 2.5px 6px; border-right: 1px solid #bbb; }
+  .col-legend div:last-child { border-right: none; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 顶部总览 ==================== -->
+<div class="doc-header">
+  <div class="doc-title">Linux 上机考试 A–Z 极速速查手册（Ubuntu root 零依赖大字打印版）</div>
+  <div class="doc-sub">覆盖全部 3 次实验全题库 · 已针对 <b>Ubuntu + root（提示符 #）</b> 适配 · 每条命令均自带极简前置准备，随机抽题直接照敲不报错！</div>
+  <div class="tips-grid">
+    <span><b>① 身份：</b>提示符末尾为 <code>#</code>（非 root 先敲 <code>sudo -i</code>）</span>
+    <span><b>② 退界面：</b>分页/top 按 <span class="kbd">q</span>；卡住按 <span class="kbd">Ctrl+C</span></span>
+    <span><b>③ 易混字：</b><code>l</code>=小写L，<code>1</code>=数字一，<code>|</code>=Shift+\，<code>~</code>=Shift+`</span>
+    <span><b>④ 规则：</b>区分大小写，命令与选项间必有空格</span>
+  </div>
+</div>
+
+<div class="az-nav">
+  <span class="hl">置顶</span>符号·重定向·通配符·!历史·配置·快捷键 |
+  <span class="hl">A–Z</span>A B C D F G H I K L M N P R S T U V W X Z
+</div>
+
+<!-- ==================== 第一部分：非字母符号、配置文件、快捷键 ==================== -->
+<div class="part-banner">★ 置顶速查区：非字母符号（重定向 / 管道 / 通配符 / ! 历史）· 配置文件 · 快捷键</div>
+
+<div class="sub-title">1. 重定向与管道符号（&lt; · &lt;&lt; · &gt; · &gt;&gt; · 2&gt; · 2&gt;&amp;1 · |）</div>
+<table class="std">
+  <thead>
+    <tr>
+      <th class="col-sym">考题符号</th>
+      <th class="col-sym-code">零依赖直接照敲（测试用 /etc/hosts 存在、/nofile 不存在）</th>
+      <th class="col-sym-desc">核心含义与验证</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">&lt;</span><span class="cmd-tag">标准输入重定向</span></td>
+      <td class="col-sym-code">
+        <span class="code-line">cat &lt; /etc/hosts</span>
+        <span class="code-line">wc -l &lt; /etc/passwd</span>
+      </td>
+      <td class="col-sym-desc">把文件内容作为命令的标准输入（例2统计总行数）</td>
+    </tr>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">&lt;&lt;</span><span class="cmd-tag">多行输入 Here-Doc</span></td>
+      <td class="col-sym-code">
+        <span class="code-line">cat &lt;&lt; EOF &gt; input_demo.txt
+Hello Linux
+EOF</span>
+      </td>
+      <td class="col-sym-desc">首行回车后逐行打字，最后单独敲大写 <code>EOF</code> 回车结束（不加 <code>&gt; 文件</code> 则直接印屏幕）</td>
+    </tr>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">&gt;  /  &gt;&gt;</span><span class="cmd-tag">标准输出覆盖/追加</span></td>
+      <td class="col-sym-code">
+        <span class="code-line">echo "line 1" &gt; out.txt</span>
+        <span class="code-line">echo "line 2" &gt;&gt; out.txt &amp;&amp; cat out.txt</span>
+      </td>
+      <td class="col-sym-desc"><code>&gt;</code> 覆盖写入文件；<code>&gt;&gt;</code> 追加到文件末尾</td>
+    </tr>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">2&gt; / 2&gt;/dev/null</span><span class="cmd-tag">错误输出 / 丢弃</span></td>
+      <td class="col-sym-code">
+        <span class="code-line">ls /nofile 2&gt; err.txt &amp;&amp; cat err.txt</span>
+        <span class="code-line">ls /nofile 2&gt; /dev/null</span>
+      </td>
+      <td class="col-sym-desc"><code>2&gt;</code> 仅将报错覆盖写入文件；<code>2&gt;/dev/null</code> 丢进黑洞静默忽略</td>
+    </tr>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">&gt; file 2&gt;&amp;1</span><span class="cmd-tag">对错合并覆盖</span></td>
+      <td class="col-sym-code"><span class="code-line">ls /etc/hosts /nofile &gt; file 2&gt;&amp;1 &amp;&amp; cat file</span></td>
+      <td class="col-sym-desc">将标准输出与标准错误输出<b>一并覆盖</b>写入同一文件 <code>file</code></td>
+    </tr>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">&gt;&gt; file 2&gt;&amp;1</span><span class="cmd-tag">对错合并追加</span></td>
+      <td class="col-sym-code"><span class="code-line">ls /etc/hosts /nofile &gt;&gt; file 2&gt;&amp;1 &amp;&amp; cat file</span></td>
+      <td class="col-sym-desc">将标准输出与标准错误输出<b>一并追加</b>写入同一文件 <code>file</code></td>
+    </tr>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">2&gt; err &gt; res<br>2&gt;&gt; err &gt;&gt; res</span><span class="cmd-tag">对错分流覆盖/追加</span></td>
+      <td class="col-sym-code">
+        <span class="code-line">ls /etc/hosts /nofile 2&gt; error.txt &gt; results.txt</span>
+        <span class="code-line">ls /etc/hosts /nofile 2&gt;&gt; error.txt &gt;&gt; results.txt</span>
+        <span class="code-line">cat results.txt error.txt</span>
+      </td>
+      <td class="col-sym-desc">分流保存：报错进 <code>error.txt</code>，正确进 <code>results.txt</code>（双箭头 <code>&gt;&gt;</code> 为追加）</td>
+    </tr>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">|</span><span class="cmd-tag">管道符</span></td>
+      <td class="col-sym-code">
+        <span class="code-line">cat /etc/passwd | head -n 5</span>
+        <span class="code-line">ls -l /etc | grep ".conf" | wc -l</span>
+      </td>
+      <td class="col-sym-desc">把前一条命令的标准输出传给后一条命令继续处理（支持多级管道）</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="sub-title">2. 通配符（* · ? · []）与历史快捷调用（!n · !-n · !! · !string · !?string? · !$）</div>
+<table class="std">
+  <thead>
+    <tr>
+      <th class="col-sym">考题符号</th>
+      <th class="col-sym-code">零依赖直接照敲</th>
+      <th class="col-sym-desc">匹配规则与效果</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">* · ? · []</span><span class="cmd-tag">Shell 通配符</span></td>
+      <td class="col-sym-code">
+        <span class="code-line">mkdir -p ~/wlab &amp;&amp; cd ~/wlab &amp;&amp; touch f1.txt f2.txt f10.txt fA.txt</span>
+        <span class="code-line">ls *.txt; ls f*; ls f?.txt</span>
+        <span class="code-line">ls f[12].txt; ls f[0-9].txt; ls f[!0-9].txt</span>
+      </td>
+      <td class="col-sym-desc"><code>*</code> 任意长度字符；<code>?</code> 恰好1字符（不含 <code>f10.txt</code>）；<code>[]</code> 单字符/范围；<code>[!0-9]</code> 或 <code>[^0-9]</code> 取反</td>
+    </tr>
+    <tr>
+      <td class="col-sym"><span class="cmd-name">!n · !-n · !!<br>!str · !?str? · !$</span><span class="cmd-tag">快速执行历史命令</span></td>
+      <td class="col-sym-code">
+        <span class="code-line">echo "hello history"; ls -l /etc/passwd</span>
+        <span class="code-line">history 5  <span class="cm"># 记下编号如 5，再敲 !5</span></span>
+        <span class="code-line">!-2; !!; !echo; !?passwd?; file !$</span>
+      </td>
+      <td class="col-sym-desc"><code>!n</code> 第n条；<code>!-n</code> 倒数第n条；<code>!!</code> 上一条；<code>!echo</code> 以echo开头；<code>!?passwd?</code> 含passwd；<code>!$</code> 上一条末参数</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="keep-block">
+  <div class="sub-title">3. 必背系统配置文件与目录（查看命令 + 字段速记）</div>
+  <table class="std cfg-table">
+    <thead>
+      <tr>
+        <th style="width:22%;">文件 / 目录</th>
+        <th style="width:25%;">查看命令</th>
+        <th style="width:53%;">字段含义 / 优先级速记</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>/etc/passwd</code> (7段)</td>
+        <td><code>head -n 5 /etc/passwd</code></td>
+        <td>①用户名 : ②密码占位(x) : ③UID(0=root) : ④主组GID : ⑤注释 : ⑥家目录 : ⑦登录Shell</td>
+      </tr>
+      <tr>
+        <td><code>/etc/shadow</code> (9段)</td>
+        <td><code>head -n 5 /etc/shadow</code></td>
+        <td>①用户名 : ②加密密码(!或*锁) : ③末次改密距1970-1-1天 : ④最短间隔 : ⑤最长有效 : ⑥警告 : ⑦宽限 : ⑧失效日 : ⑨保留</td>
+      </tr>
+      <tr>
+        <td><code>/etc/group</code> (4段)</td>
+        <td><code>head -n 5 /etc/group</code></td>
+        <td>①组名 : ②组密码占位(x) : ③GID : ④该组附加成员列表(逗号分隔)</td>
+      </tr>
+      <tr>
+        <td><code>/etc/gshadow</code> (4段)</td>
+        <td><code>head -n 5 /etc/gshadow</code></td>
+        <td>①组名 : ②加密组密码(!或空无密) : ③组管理员列表 : ④组成员列表</td>
+      </tr>
+      <tr>
+        <td><code>/etc/fstab</code> (6段)</td>
+        <td><code>cat /etc/fstab</code></td>
+        <td>①设备(UUID/路径) ②挂载点(/或swap) ③文件系统(ext4/xfs/swap) ④选项(defaults) ⑤dump(0/1) ⑥fsck(0不/1根/2他)</td>
+      </tr>
+      <tr>
+        <td>systemd 三目录<br><span class="cmd-tag">（优先级 低 → 高）</span></td>
+        <td><code>ls /lib/systemd/system | head -n 5</code><br><code>ls /run/systemd/system</code><br><code>ls /etc/systemd/system</code></td>
+        <td>① <code>/lib/systemd/system</code>（或 <code>/usr/lib/...</code>）软件默认最低；② <code>/run/systemd/system</code> 运行临时居中；③ <code>/etc/systemd/system</code> 管理员自定义/自启最高</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="keep-block">
+  <div class="sub-title">4. 常用快捷键（终端 &amp; GNOME 桌面）</div>
+  <table class="std kbd-table">
+    <thead>
+      <tr>
+        <th style="width:18%;">终端快捷键</th><th style="width:32%;">功能</th>
+        <th style="width:17%;">GNOME 桌面</th><th style="width:33%;">功能</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="kbd">Tab</span>（1次/2次）</td><td>补齐命令/路径；连按2次列候选</td>
+        <td><span class="kbd">Super</span> / <span class="kbd">Super+A</span></td><td>打开“活动”搜索视图 / 应用网格列表</td>
+      </tr>
+      <tr>
+        <td><span class="kbd">Ctrl+C</span> / <span class="kbd">Ctrl+D</span></td><td>终止运行 / 退出会话或输入 EOF</td>
+        <td><span class="kbd">Alt+F2</span> / <span class="kbd">Alt+F4</span></td><td>弹出运行命令框 / 关闭当前窗口</td>
+      </tr>
+      <tr>
+        <td><span class="kbd">Ctrl+L</span> / <span class="kbd">Ctrl+R</span></td><td>清屏 / 反向搜索历史命令</td>
+        <td><span class="kbd">Alt+Tab</span> / <span class="kbd">Super+L</span></td><td>切换应用窗口 / 立即锁屏</td>
+      </tr>
+      <tr>
+        <td><span class="kbd">Ctrl+Z</span></td><td>暂停前台挂后台（敲 <code>fg</code> 恢复）</td>
+        <td><span class="kbd">Super+↑/↓</span> · <span class="kbd">←/→</span></td><td>最大化/还原 · 左右半屏贴靠分屏</td>
+      </tr>
+      <tr>
+        <td><span class="kbd">Ctrl+A/E</span> · <span class="kbd">U/K</span> · <span class="kbd">W</span></td><td>跳行首/尾 · 删至首/尾 · 删前词</td>
+        <td><span class="kbd">Ctrl+Alt+↑/↓</span> · <span class="kbd">PrtSc</span></td><td>切工作区（或 <span class="kbd">Super+PgUp/Dn</span>）· 截图</td>
+      </tr>
+      <tr>
+        <td><span class="kbd">Ctrl+Shift+C/V/T</span></td><td>终端内复制 / 粘贴 / 新标签页</td>
+        <td><span class="kbd">Ctrl+Alt+F1~F6</span></td><td>切虚拟终端 TTY（F1/F2桌面，F3~F6字符）</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== 第二部分：A–Z 全命令字典 ==================== -->
+<div class="part-banner">★ A–Z 全命令零依赖速查字典（按首字母 A → Z 排序，抽到哪个查哪个）</div>
+<div class="col-legend">
+  <div style="width:15%;">命令与作用</div>
+  <div style="width:56%;">零依赖直接照敲（Ubuntu root，自带极简准备）</div>
+  <div style="width:29%;">选项含义与避坑要点</div>
+</div>
+
+<!-- ===== A ===== -->
+<table class="alpha-table keep-block"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">A</span><span class="alpha-list">alias</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">alias</span><span class="cmd-tag">查询/创建命令别名</span></td>
+      <td class="col-code">
+        <span class="code-line">alias  <span class="cm"># 查所有别名</span> ; alias ll  <span class="cm"># 查单个别名</span></span>
+        <span class="code-line">alias cls='clear'  <span class="cm"># 创建清屏别名</span></span>
+        <span class="code-line">alias lh='ls -lh --color=auto' &amp;&amp; lh</span>
+        <span class="code-line">echo "alias lh='ls -lh'" &gt;&gt; ~/.bashrc &amp;&amp; source ~/.bashrc</span>
+      </td>
+      <td class="col-desc"><b>防错：</b>等号 <code>=</code> 两边绝不能有空格！写进 <code>~/.bashrc</code> 并 <code>source</code> 永久生效。取消别名见 <b>U</b> 区 <code>unalias</code>。</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== B ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">B</span><span class="alpha-list">blkid · bzcat · bzip2 · bzless</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">blkid</span><span class="cmd-tag">查块设备UUID/类型</span></td>
+      <td class="col-code"><span class="code-line">blkid</span></td>
+      <td class="col-desc">查所有块设备分区的 UUID 与文件系统 <code>TYPE</code>（可接具体设备如 <code>blkid /dev/sda1</code>）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">bzcat</span><span class="cmd-tag">不解压输出.bz2</span></td>
+      <td class="col-code"><span class="code-line">cp /etc/hosts b.txt &amp;&amp; bzip2 -k -f b.txt &amp;&amp; bzcat b.txt.bz2 | head -n 10</span></td>
+      <td class="col-desc">无需解压，直接向屏幕输出 <code>.bz2</code> 压缩文件内容</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">bzip2</span><span class="cmd-tag">.bz2 压缩/解压</span></td>
+      <td class="col-code">
+        <span class="code-line">cp /etc/services f2.txt</span>
+        <span class="code-line">bzip2 f2.txt &amp;&amp; ls -lh f2.txt.bz2  <span class="cm"># 压缩(删原文件)</span></span>
+        <span class="code-line">bzip2 -d f2.txt.bz2  <span class="cm"># 解压还原</span></span>
+        <span class="code-line">bzip2 -k f2.txt  <span class="cm"># 压缩并保留原文件</span></span>
+      </td>
+      <td class="col-desc"><code>-d</code> 解压（等价 <code>bunzip2</code>）；<code>-k</code> 保留原文件；若未安装先 <code>apt install -y bzip2</code></td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">bzless</span><span class="cmd-tag">不解压分页看.bz2</span></td>
+      <td class="col-code"><span class="code-line">cp /etc/hosts b.txt &amp;&amp; bzip2 -k -f b.txt &amp;&amp; bzless b.txt.bz2</span></td>
+      <td class="col-desc">不解压分页浏览 <code>.bz2</code> 文件内容，看完按 <span class="kbd">q</span> 退出</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== C ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">C</span><span class="alpha-list">cat · cd · chage · chgrp · chmod · chown · cp</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">cat</span><span class="cmd-tag">正序查看全文</span></td>
+      <td class="col-code"><span class="code-line">cat /etc/hosts  <span class="cm"># 正序全文</span> ; cat -n /etc/hosts  <span class="cm"># 显示行号</span></span></td>
+      <td class="col-desc">从头到尾正序输出全文；<code>-n</code> 显示行号（空行也编号）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">cd</span><span class="cmd-tag">切换工作目录</span></td>
+      <td class="col-code">
+        <span class="code-line">cd /usr/local  <span class="cm"># 绝对路径</span> ; cd ..  <span class="cm"># 上一级父目录</span></span>
+        <span class="code-line">cd .  <span class="cm"># 当前目录</span> ; cd ~  <span class="cm"># 家目录</span> ; cd -  <span class="cm"># 与上次目录互切</span></span>
+      </td>
+      <td class="col-desc"><b>防错：</b><code>cd</code> 与 <code>..</code> / <code>~</code> / <code>-</code> 之间必须有空格！直接敲 <code>cd</code> 等同 <code>cd ~</code></td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">chage</span><span class="cmd-tag">密码有效期策略</span></td>
+      <td class="col-code">
+        <span class="code-line">useradd -m u2 2&gt;/dev/null; chage -l u2  <span class="cm"># 查当前策略</span></span>
+        <span class="code-line">chage -m 2 -M 90 -W 7 u2 &amp;&amp; chage -l u2</span>
+      </td>
+      <td class="col-desc"><code>-l</code>(小写L) 列出详情；<code>-m</code> 最短保留天；<code>-M</code> 最长有效天；<code>-W</code> 到期前警告天</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">chgrp</span><span class="cmd-tag">单独修改属组</span></td>
+      <td class="col-code">
+        <span class="code-line">touch app.sh &amp;&amp; mkdir -p data_dir &amp;&amp; groupadd devgrp 2&gt;/dev/null</span>
+        <span class="code-line">chgrp devgrp app.sh; chgrp -R devgrp data_dir &amp;&amp; ls -ld app.sh data_dir</span>
+      </td>
+      <td class="col-desc">仅修改文件/目录的所属组；<code>-R</code> 递归修改目录及其内部全部子文件</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">chmod</span><span class="cmd-tag">修改文件/目录权限</span></td>
+      <td class="col-code">
+        <span class="code-line">touch app.sh &amp;&amp; mkdir -p data_dir</span>
+        <span class="code-line">chmod u+x app.sh  <span class="cm"># 符号法：属主加执行</span></span>
+        <span class="code-line">chmod g+w,o-r app.sh  <span class="cm"># 符号法：属组加写，他人去读</span></span>
+        <span class="code-line">chmod a=rx app.sh  <span class="cm"># 符号法：所有人设 r-x</span></span>
+        <span class="code-line">chmod 755 app.sh; chmod 640 app.sh  <span class="cm"># 数字法</span></span>
+        <span class="code-line">chmod -R 750 data_dir &amp;&amp; ls -ld app.sh data_dir</span>
+      </td>
+      <td class="col-desc"><b>符号法：</b><code>u</code>属主/<code>g</code>属组/<code>o</code>其他/<code>a</code>全部；<code>+</code>/<code>-</code>/<code>=</code>。<br><b>数字法：</b><code>r=4,w=2,x=1</code>；755=<code>rwxr-xr-x</code>，640=<code>rw-r-----</code>；<code>-R</code> 递归</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">chown</span><span class="cmd-tag">修改属主与属组</span></td>
+      <td class="col-code">
+        <span class="code-line">touch app.sh &amp;&amp; mkdir -p data_dir</span>
+        <span class="code-line">useradd u2 2&gt;/dev/null; groupadd devgrp 2&gt;/dev/null</span>
+        <span class="code-line">chown u2 app.sh  <span class="cm"># 仅改属主</span> ; chown u2:devgrp app.sh  <span class="cm"># 改主和组</span></span>
+        <span class="code-line">chown -R u2:devgrp data_dir &amp;&amp; ls -ld app.sh data_dir</span>
+      </td>
+      <td class="col-desc">格式 <code>属主:属组</code>（冒号分隔）；<code>-R</code> 递归修改目录及内部所有文件</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">cp</span><span class="cmd-tag">复制文件/目录</span></td>
+      <td class="col-code">
+        <span class="code-line">touch a.txt &amp;&amp; cp a.txt a_copy.txt  <span class="cm"># 复制文件</span></span>
+        <span class="code-line">mkdir -p d1/sub &amp;&amp; cp -r d1 d1_bak  <span class="cm"># 递归复制目录</span></span>
+      </td>
+      <td class="col-desc">复制普通文件直接 <code>cp 源 目标</code>；复制目录必须加 <code>-r</code>（递归）</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== D ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">D</span><span class="alpha-list">dd (+losetup) · df · dmidecode · du</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">dd + losetup</span><span class="cmd-tag">建虚拟测试磁盘</span></td>
+      <td class="col-code">
+        <span class="code-line">dd if=/dev/zero of=/root/disk.img bs=1M count=200</span>
+        <span class="code-line">DISK=$(losetup -fP --show /root/disk.img) &amp;&amp; echo $DISK</span>
+      </td>
+      <td class="col-desc"><b>零风险盘！</b>无第二块硬盘时秒建 200MB 虚拟块设备（如 <code>/dev/loop0</code>），供 <code>fdisk/mkfs/mount</code> 用；有 <code>/dev/sdb</code> 直接 <code>DISK=/dev/sdb</code></td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">df</span><span class="cmd-tag">查磁盘空间/Inode</span></td>
+      <td class="col-code">
+        <span class="code-line">df -h  <span class="cm"># 1024进制(GiB)</span> ; df -H  <span class="cm"># 1000进制(GB)</span> ; df -i  <span class="cm"># Inode占用</span></span>
+      </td>
+      <td class="col-desc">查看各挂载点磁盘容量与 Inode 节点占用率（注意大小写 <code>-h</code> 与 <code>-H</code>）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">dmidecode</span><span class="cmd-tag">读主板硬件信息</span></td>
+      <td class="col-code"><span class="code-line">dmidecode -t system</span></td>
+      <td class="col-desc">从主板 DMI 表读取硬件厂商与型号（需 root 权限）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">du</span><span class="cmd-tag">统计目录/文件大小</span></td>
+      <td class="col-code">
+        <span class="code-line">du -hs /etc  <span class="cm"># 仅汇总总大小</span></span>
+        <span class="code-line">du -ha /etc | head -n 15  <span class="cm"># 列出全部子目录与文件大小</span></span>
+      </td>
+      <td class="col-desc"><code>-h</code> 人性化单位；<code>-s</code> 仅汇总总数；<code>-a</code> 列出目录内全部子项</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== F ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">F</span><span class="alpha-list">fdisk · find · free</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">fdisk</span><span class="cmd-tag">交互式磁盘分区</span><span class="warn-badge">勿动系统盘</span></td>
+      <td class="col-code">
+        <span class="code-line">dd if=/dev/zero of=/root/disk.img bs=1M count=200</span>
+        <span class="code-line">DISK=$(losetup -fP --show /root/disk.img) &amp;&amp; fdisk $DISK</span>
+        <span class="sec-cm">交互依次敲：m回车 → n回车 → p回车 → 回车 → 回车 → +100M回车 → p回车 → w回车</span>
+        <span class="code-line">partprobe $DISK &amp;&amp; lsblk $DISK</span>
+      </td>
+      <td class="col-desc"><code>m</code> 帮助 · <code>n</code> 新建 · <code>p</code> 主分区/预览 · <code>w</code> 保存退出。有空盘 <code>/dev/sdb</code> 直接 <code>fdisk /dev/sdb</code>；<code>partprobe</code> 重读分区表</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">find</span><span class="cmd-tag">按条件搜文件</span></td>
+      <td class="col-code">
+        <span class="code-line">find /etc -name "*.conf" 2&gt;/dev/null | head -n 5</span>
+        <span class="code-line">find /etc -type f | head -n 5</span>
+      </td>
+      <td class="col-desc"><code>-name</code> 按名通配；<code>-type f</code> 普通文件 / <code>-type d</code> 目录；<code>-size +1M</code> 大于1MB</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">free</span><span class="cmd-tag">查内存与Swap</span></td>
+      <td class="col-code"><span class="code-line">free -h</span></td>
+      <td class="col-desc"><code>-h</code> 以人性化单位（MB/GB）查看内存与 Swap 占用</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== G ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">G</span><span class="alpha-list">gedit · gpasswd · grep · groupadd · groupdel · groupmod · gzip</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">gedit</span><span class="cmd-tag">GNOME 图形编辑器</span></td>
+      <td class="col-code"><span class="code-line">gedit ~/gedit_demo.txt &amp;</span></td>
+      <td class="col-desc">需在 GNOME 桌面终端执行；<code>&amp;</code> 后台启动，<span class="kbd">Ctrl+S</span> 保存、<span class="kbd">Ctrl+Q</span> 关闭</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">gpasswd</span><span class="cmd-tag">组密码与成员管理</span></td>
+      <td class="col-code">
+        <span class="code-line">groupadd team1 2&gt;/dev/null; useradd -m u2 2&gt;/dev/null</span>
+        <span class="code-line">gpasswd team1  <span class="cm"># 设组密码(盲输两次如123456)</span></span>
+        <span class="code-line">gpasswd -A u2 team1  <span class="cm"># 设组管理员</span> ; gpasswd -a u2 team1  <span class="cm"># 加成员</span></span>
+        <span class="code-line">grep "team1" /etc/group /etc/gshadow</span>
+        <span class="code-line">gpasswd -d u2 team1  <span class="cm"># 移除成员</span></span>
+      </td>
+      <td class="col-desc"><code>-A</code> 设组管理员（仅 root）；<code>-a</code> 添加成员；<code>-d</code> 移除成员；无选项设组密码（供 <code>newgrp</code> 用）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">grep</span><span class="cmd-tag">搜文件内容匹配行</span></td>
+      <td class="col-code">
+        <span class="code-line">grep "root" /etc/passwd</span>
+        <span class="code-line">grep -ni "localhost" /etc/hosts</span>
+      </td>
+      <td class="col-desc"><code>-n</code> 显行号；<code>-i</code> 忽略大小写；<code>-v</code> 反向排除；<code>-r</code> 递归目录</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">groupadd</span><span class="cmd-tag">新建用户组</span></td>
+      <td class="col-code">
+        <span class="code-line">groupadd -g 3001 team1; groupadd -g 3001 -o team1_dup</span>
+        <span class="code-line">grep "3001" /etc/group</span>
+      </td>
+      <td class="col-desc"><code>-g</code> 指定 GID；<code>-o</code> 配合 <code>-g</code> 允许创建重复 GID 的组</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">groupdel</span><span class="cmd-tag">删除用户组</span></td>
+      <td class="col-code"><span class="code-line">groupadd tmpgrp 2&gt;/dev/null; groupdel tmpgrp</span></td>
+      <td class="col-desc">删除指定组（若某组是现有用户主组，须先删用户或改其主组）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">groupmod</span><span class="cmd-tag">修改用户组属性</span></td>
+      <td class="col-code">
+        <span class="code-line">groupadd -g 3011 tg1 2&gt;/dev/null; groupadd -g 3015 tg2 2&gt;/dev/null</span>
+        <span class="code-line">groupmod -g 3012 tg1  <span class="cm"># 改 GID</span> ; groupmod -n tg_new tg1  <span class="cm"># 改名(新在前)</span></span>
+        <span class="code-line">groupmod -g 3012 -o tg2 &amp;&amp; tail -n 5 /etc/group</span>
+      </td>
+      <td class="col-desc"><code>-g</code> 改 GID；<code>-n 新名 旧名</code> 改组名；<code>-o</code> 配合 <code>-g</code> 允许改为重复 GID</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">gzip</span><span class="cmd-tag">.gz 压缩/解压</span></td>
+      <td class="col-code">
+        <span class="code-line">cp /etc/services f1.txt</span>
+        <span class="code-line">gzip f1.txt &amp;&amp; ls -lh f1.txt.gz  <span class="cm"># 压缩(删原文件)</span></span>
+        <span class="code-line">gzip -d f1.txt.gz  <span class="cm"># 解压还原</span> ; gzip -k f1.txt  <span class="cm"># 保留原文件压</span></span>
+      </td>
+      <td class="col-desc"><code>-d</code> 解压（等价 <code>gunzip</code>）；<code>-k</code> 压缩同时保留原文件</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== H ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">H</span><span class="alpha-list">halt · head · history · hostname · hostnamectl</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">halt</span><span class="cmd-tag">停止系统运行</span><span class="warn-badge">最后再敲</span></td>
+      <td class="col-code"><span class="code-line">halt</span></td>
+      <td class="col-desc">停机（不断电；完整关机用 <code>shutdown -h now</code> 或 <code>systemctl poweroff</code>），中途勿敲！</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">head</span><span class="cmd-tag">查看文件前N行</span></td>
+      <td class="col-code"><span class="code-line">head -n 5 /etc/passwd</span></td>
+      <td class="col-desc">查看开头前 5 行（不带 <code>-n</code> 默认前 10 行）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">history</span><span class="cmd-tag">查看/管理历史命令</span></td>
+      <td class="col-code">
+        <span class="code-line">history 10  <span class="cm"># 最近10条(无数字全显)</span></span>
+        <span class="code-line">history -a  <span class="cm"># 追加新增到默认文件</span> ; history -w  <span class="cm"># 覆盖写默认文件</span></span>
+        <span class="code-line">history -n  <span class="cm"># 读文件未读新增</span> ; history -c  <span class="cm"># 清内存</span> ; history -r  <span class="cm"># 读回内存</span></span>
+        <span class="code-line">history -w ~/my_hist.txt &amp;&amp; history -c &amp;&amp; history -r ~/my_hist.txt</span>
+      </td>
+      <td class="col-desc"><code>-a</code> 追加写 · <code>-w</code> 覆盖写 · <code>-n</code> 读新增 · <code>-r</code> 全读回 · <code>-c</code> 清内存。最后一行即<b>自定义历史文件读写</b>，用 <code>tail -n 5 ~/my_hist.txt</code> 验</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">hostname</span><span class="cmd-tag">查主机名/IP</span></td>
+      <td class="col-code"><span class="code-line">hostname; hostname -I</span></td>
+      <td class="col-desc">查看当前主机名；<code>-I</code>（大写 i）查本机所有 IP 地址</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">hostnamectl</span><span class="cmd-tag">查主机与系统详情</span></td>
+      <td class="col-code"><span class="code-line">hostnamectl</span></td>
+      <td class="col-desc">查看主机名、系统版本、内核版本、虚拟化类型及架构</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== I ===== -->
+<table class="alpha-table keep-block"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">I</span><span class="alpha-list">id</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">id</span><span class="cmd-tag">查用户UID与组信息</span></td>
+      <td class="col-code"><span class="code-line">id; id root</span></td>
+      <td class="col-desc">查看当前用户（或指定用户如 <code>id user2</code>）的 UID、主组 GID 及全部附属组</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== K ===== -->
+<table class="alpha-table keep-block"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">K</span><span class="alpha-list">kill · killall</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">kill</span><span class="cmd-tag">按PID终止单进程</span></td>
+      <td class="col-code">
+        <span class="code-line">sleep 600 &amp; pgrep -l sleep  <span class="cm"># 记下 PID 数字</span></span>
+        <span class="code-line">kill 记下的PID  <span class="cm"># 或一键 sleep 600 &amp; kill $!；强杀加 -9</span></span>
+      </td>
+      <td class="col-desc">按 <b>PID</b> 终止单个进程；<code>kill -9 PID</code> 强制杀死</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">killall</span><span class="cmd-tag">按精确名批量杀进程</span></td>
+      <td class="col-code"><span class="code-line">sleep 500 &amp; sleep 500 &amp; killall sleep &amp;&amp; pgrep -l sleep</span></td>
+      <td class="col-desc">按<b>精确进程名</b>一次性终止所有同名进程（缺命令先 <code>apt install -y psmisc</code>）</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== L ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">L</span><span class="alpha-list">lastlog · less · ln · localectl · loginctl · logout · ls · lsblk · lscpu · lsmem · lspci · lsusb</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">lastlog</span><span class="cmd-tag">查各账号末次登录</span></td>
+      <td class="col-code"><span class="code-line">lastlog | head -n 15; lastlog -u root</span></td>
+      <td class="col-desc">查看各用户最近一次登录的时间与来源（<code>-u</code> 单查指定用户）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">less</span><span class="cmd-tag">增强分页看文件</span></td>
+      <td class="col-code"><span class="code-line">less /etc/services</span></td>
+      <td class="col-desc"><span class="kbd">↑</span>/<span class="kbd">↓</span> 滚屏，<code>/ssh</code> 回车搜索，按 <span class="kbd">q</span> 退出</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">ln</span><span class="cmd-tag">创建硬链接/软链接</span></td>
+      <td class="col-code">
+        <span class="code-line">echo "link source" &gt; src.txt</span>
+        <span class="code-line">ln src.txt hard.link  <span class="cm"># 硬链接</span> ; ln -s src.txt soft.link  <span class="cm"># 软链接</span></span>
+        <span class="code-line">ls -li src.txt hard.link soft.link</span>
+      </td>
+      <td class="col-desc"><b>硬链接</b>共享同一 Inode（删原文件仍可读）；<b>软链接</b>(<code>-s</code>)独立 Inode 指向路径（原文件删即失效）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">localectl</span><span class="cmd-tag">查语言/键盘布局</span></td>
+      <td class="col-code"><span class="code-line">localectl</span></td>
+      <td class="col-desc">查看系统当前语言字符集（Locale）与键盘布局</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">loginctl</span><span class="cmd-tag">查登录 session</span></td>
+      <td class="col-code"><span class="code-line">loginctl; loginctl list-sessions</span></td>
+      <td class="col-desc">列出 systemd 管理的所有活跃用户/多终端登录会话 session</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">logout</span><span class="cmd-tag">注销退出登录Shell</span><span class="warn-badge">会退会话</span></td>
+      <td class="col-code"><span class="code-line">logout</span></td>
+      <td class="col-desc">注销退出当前登录 Shell（在 <code>su -</code> 或 TTY 登录会话中使用）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">ls</span><span class="cmd-tag">列出目录与文件</span></td>
+      <td class="col-code">
+        <span class="code-line">ls -a  <span class="cm"># 全部含隐藏及 . ..</span> ; ls -A  <span class="cm"># 含隐藏但不含 . ..</span></span>
+        <span class="code-line">ls -l  <span class="cm"># 长格式详情</span> ; ls -ls  <span class="cm"># 额外在左侧显示磁盘块大小</span></span>
+        <span class="code-line">ls -F  <span class="cm"># 末尾加类型标记(/ * @)</span> ; ls -i  <span class="cm"># 显示 Inode 号</span></span>
+      </td>
+      <td class="col-desc"><code>-a</code> vs <code>-A</code>（是否含 <code>.</code> <code>..</code>）；<code>-l</code> 是小写L；<code>-d</code> 仅看目录自身（如 <code>ls -ld /home</code>）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">lsblk</span><span class="cmd-tag">树状查看块设备</span></td>
+      <td class="col-code"><span class="code-line">lsblk; lsblk -fp</span></td>
+      <td class="col-desc">查看磁盘分区树（看主盘是 sda/vda/nvme0n1）；<code>-f</code> 显类型/UUID，<code>-p</code> 显完整路径</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">lscpu / lsmem</span><span class="cmd-tag">查CPU与物理内存</span></td>
+      <td class="col-code"><span class="code-line">lscpu  <span class="cm"># CPU架构/核数/线程</span> ; lsmem  <span class="cm"># 物理内存块分布</span></span></td>
+      <td class="col-desc">分别查看 CPU 硬件参数详情与在线物理内存块大小</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">lspci / lsusb</span><span class="cmd-tag">查PCI与USB设备</span></td>
+      <td class="col-code"><span class="code-line">lspci | head -n 15  <span class="cm"># PCI总线</span> ; lsusb  <span class="cm"># USB设备</span></span></td>
+      <td class="col-desc">列出所有 PCI 设备（显卡/网卡/磁盘控制器）与已连接 USB 设备</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== M ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">M</span><span class="alpha-list">mkdir · mkfs / mkfs.ext2 · more · mount · mv</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">mkdir</span><span class="cmd-tag">创建目录</span></td>
+      <td class="col-code"><span class="code-line">mkdir dir1  <span class="cm"># 单层</span> ; mkdir -p parent/child/sub  <span class="cm"># 递归多级</span></span></td>
+      <td class="col-desc"><code>-p</code> 自动创建不存在的父目录，目录已存在时不报错</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">mkfs<br>mkfs.ext2</span><span class="cmd-tag">格式化磁盘分区</span></td>
+      <td class="col-code">
+        <span class="sec-cm">无现成空分区时先建 50MB 虚拟块设备（有 /dev/sdb1 则跳过前2行）：</span>
+        <span class="code-line">dd if=/dev/zero of=/root/part.img bs=1M count=50</span>
+        <span class="code-line">PART=$(losetup -f --show /root/part.img) &amp;&amp; echo $PART</span>
+        <span class="code-line">mkfs.ext2 $PART  <span class="cm"># 格式化为 ext2</span></span>
+        <span class="code-line">mkfs -t ext4 -F $PART &amp;&amp; blkid $PART  <span class="cm"># 格式化为 ext4</span></span>
+      </td>
+      <td class="col-desc">若刚做完 <code>fdisk</code>，用 <code>PART=$(ls ${DISK}*1 | head -n 1)</code> 获取1号分区；<code>-t</code> 指定文件系统；<code>-F</code> 免确认覆盖</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">more</span><span class="cmd-tag">基础分页看文件</span></td>
+      <td class="col-code"><span class="code-line">more /etc/services</span></td>
+      <td class="col-desc"><span class="kbd">空格</span> 下一页，<span class="kbd">Enter</span> 下一行，按 <span class="kbd">q</span> 退出</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">mount</span><span class="cmd-tag">挂载磁盘分区</span></td>
+      <td class="col-code">
+        <span class="sec-cm">一键造可挂载 ext4 虚拟盘（若已有 $PART 跳过前2行）：</span>
+        <span class="code-line">dd if=/dev/zero of=/root/m.img bs=1M count=50 &amp;&amp; mkfs.ext4 -F /root/m.img</span>
+        <span class="code-line">PART=$(losetup -f --show /root/m.img)</span>
+        <span class="code-line">mkdir -p /mnt/mydisk &amp;&amp; mount $PART /mnt/mydisk</span>
+        <span class="code-line">df -h /mnt/mydisk &amp;&amp; echo "ok" &gt; /mnt/mydisk/ok.txt &amp;&amp; cat /mnt/mydisk/ok.txt</span>
+        <span class="code-line">umount /mnt/mydisk</span>
+      </td>
+      <td class="col-desc">格式 <code>mount 设备 挂载点</code>；用 <code>df -h</code> 及写入文件验证；卸载见 <b>U</b> 区 <code>umount</code>（切勿在挂载目录内卸载）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">mv</span><span class="cmd-tag">移动或重命名</span></td>
+      <td class="col-code">
+        <span class="code-line">touch b.txt &amp;&amp; mv b.txt b_new.txt  <span class="cm"># 同目录重命名</span></span>
+        <span class="code-line">mkdir -p d1 &amp;&amp; mv b_new.txt d1/  <span class="cm"># 移动到目录中</span></span>
+      </td>
+      <td class="col-desc">同目录为重命名，跨目录为移动</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== N ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">N</span><span class="alpha-list">nano · newgrp · nice · nl</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">nano</span><span class="cmd-tag">多文件终端编辑器</span></td>
+      <td class="col-code">
+        <span class="code-line">nano nano1.txt nano2.txt</span>
+        <span class="sec-cm">按键：打字 → Ctrl+O回车保存 → Alt+&gt; 切下个文件 → 打字保存 → 连按两次 Ctrl+X 退</span>
+      </td>
+      <td class="col-desc"><code>^</code>=Ctrl、<code>M-</code>=Alt；<span class="kbd">Alt+&gt;</span>/<span class="kbd">Alt+&lt;</span> 切文件；<span class="kbd">Ctrl+K</span> 剪行，<span class="kbd">Ctrl+U</span> 粘贴，<span class="kbd">Ctrl+W</span> 搜索</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">newgrp</span><span class="cmd-tag">切换当前有效主组</span></td>
+      <td class="col-code">
+        <span class="code-line">groupadd team1 2&gt;/dev/null; gpasswd team1  <span class="cm"># 设组密码如123456</span></span>
+        <span class="code-line">useradd -m -s /bin/bash u2 2&gt;/dev/null; gpasswd -a u2 team1</span>
+        <span class="code-line">useradd -m -s /bin/bash u3 2&gt;/dev/null</span>
+        <span class="sec-cm">① 组成员(免密)：su - u2 → newgrp team1 → id → exit → exit</span>
+        <span class="sec-cm">② 非成员(输密码)：su - u3 → newgrp team1(输123456) → id → exit → exit</span>
+      </td>
+      <td class="col-desc">属于该组无需密码直接切有效主组；不属于该组必须输入 <code>gpasswd</code> 设的组密码；敲 2 次 <code>exit</code> 退回 root</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">nice</span><span class="cmd-tag">指定优先级启动</span></td>
+      <td class="col-code">
+        <span class="code-line">nice -n 10 sleep 300 &amp; ps -eo pid,comm,pri,ni | grep sleep</span>
+        <span class="code-line">top -p $(pgrep -n sleep)  <span class="cm"># 看NI列为10,按q退后 pkill sleep</span></span>
+      </td>
+      <td class="col-desc">nice 范围 <code>-20</code>(最高) ~ <code>19</code>(最低)，默认 <code>0</code>；用 <code>ps -eo ...ni</code> 或 <code>top -p</code> 查 <code>NI</code> 列</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">nl</span><span class="cmd-tag">带行号看文件</span></td>
+      <td class="col-code"><span class="code-line">nl /etc/hosts</span></td>
+      <td class="col-desc">带行号输出文件内容（空行默认不编号）</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== P ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">P</span><span class="alpha-list">partx · passwd · pgrep · pidof · pkill · ps · pstree · pwd</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">partx</span><span class="cmd-tag">解析磁盘分区表</span></td>
+      <td class="col-code"><span class="code-line">lsblk &amp;&amp; partx -s /dev/sda</span></td>
+      <td class="col-desc">若 <code>lsblk</code> 显示主盘是 <code>vda</code> 或 <code>nvme0n1</code>，替换 <code>/dev/sda</code> 即可</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">passwd</span><span class="cmd-tag">用户密码管理</span></td>
+      <td class="col-code">
+        <span class="code-line">useradd -m u1 2&gt;/dev/null; passwd u1  <span class="cm"># 盲输两次如 Admin@123</span></span>
+        <span class="code-line">passwd -S u1  <span class="cm"># 查状态(Ubuntu: P正常 / L锁 / NP无密)</span></span>
+        <span class="code-line">passwd -n 3 -w 7 u1  <span class="cm"># 最短3天改密 / 到期前7天警告</span></span>
+        <span class="code-line">passwd -l u1; passwd -S u1  <span class="cm"># -l(小写L)锁定密码</span></span>
+        <span class="code-line">passwd -u u1  <span class="cm"># 解锁</span> ; passwd -e u1  <span class="cm"># 强制过期</span> ; passwd -d u1  <span class="cm"># 清空密码</span></span>
+      </td>
+      <td class="col-desc"><code>-S</code> 状态 · <code>-n</code> 最短间隔 · <code>-w</code> 警告天 · <code>-l</code> 锁定 · <code>-u</code> 解锁 · <code>-e</code> 强制过期 · <code>-d</code> 清空密码（不行加 <code>-f</code>）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">pgrep / pidof</span><span class="cmd-tag">搜索进程 PID</span></td>
+      <td class="col-code">
+        <span class="code-line">sleep 600 &amp; pgrep -l sleep  <span class="cm"># 模糊匹配列PID与名</span></span>
+        <span class="code-line">pidof sleep  <span class="cm"># 精确名一行列全部PID</span> ; pkill sleep</span>
+      </td>
+      <td class="col-desc"><code>pgrep -l</code> 模糊匹配（<code>-n</code> 取最新）；<code>pidof</code> 按精确程序名查 PID</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">pkill</span><span class="cmd-tag">按模式批量杀进程</span></td>
+      <td class="col-code"><span class="code-line">sleep 400 &amp; sleep 400 &amp; pkill sleep &amp;&amp; pgrep -l sleep</span></td>
+      <td class="col-desc">按名称模式匹配批量终止多个进程（强杀加 <code>-9</code>）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">ps</span><span class="cmd-tag">查看进程快照</span></td>
+      <td class="col-code">
+        <span class="code-line">ps aux | head -n 10  <span class="cm"># BSD风格</span> ; ps -ef | head -n 10  <span class="cm"># 标准含PPID</span></span>
+        <span class="code-line">ps -eo pid,ppid,user,ni,%cpu,%mem,comm | head -n 10</span>
+        <span class="code-line">sleep 600 &amp; ps aux | grep sleep | grep -v grep; pkill sleep</span>
+      </td>
+      <td class="col-desc"><b>字段：</b>PID/PPID父进程/VSZ虚拟内存/RSS物理内存/TTY(?后台)/STAT(R运行 S休眠 D不可中断 T暂停 Z僵尸 s会话首 +前台)/NI</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">pstree</span><span class="cmd-tag">树形展示进程关系</span></td>
+      <td class="col-code"><span class="code-line">pstree | head -n 20; pstree -pu | head -n 20</span></td>
+      <td class="col-desc">树状展示进程父子关系；<code>-p</code> 显 PID，<code>-u</code> 显用户（缺则 <code>apt install -y psmisc</code>）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">pwd</span><span class="cmd-tag">查当前工作目录</span></td>
+      <td class="col-code">
+        <span class="code-line">cd /bin  <span class="cm"># Ubuntu 下 /bin 指向 /usr/bin</span></span>
+        <span class="code-line">pwd -L  <span class="cm"># 逻辑路径(/bin)</span> ; pwd -P  <span class="cm"># 物理路径(/usr/bin)</span></span>
+      </td>
+      <td class="col-desc"><code>-L</code>（默认）保留软链接名；<code>-P</code> 解析软链接显示真实物理路径（也可进 <code>/var/mail</code>）</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== R ===== -->
+<table class="alpha-table keep-block"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">R</span><span class="alpha-list">reboot · rm · rmdir · runlevel</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">reboot</span><span class="cmd-tag">立即重启</span><span class="warn-badge">最后再敲</span></td>
+      <td class="col-code"><span class="code-line">reboot</span></td>
+      <td class="col-desc">立即重启机器（等价 <code>systemctl reboot</code>），考试中途切勿敲！</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">rm</span><span class="cmd-tag">删除文件/非空目录</span></td>
+      <td class="col-code">
+        <span class="code-line">touch a_copy.txt &amp;&amp; rm -f a_copy.txt  <span class="cm"># 强删文件不提示</span></span>
+        <span class="code-line">mkdir -p d_bak/sub &amp;&amp; rm -rf d_bak  <span class="cm"># 递归强删非空目录</span></span>
+      </td>
+      <td class="col-desc"><code>-f</code> 强制不提示；<code>-rf</code> 递归删非空目录（敲前确认路径！）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">rmdir</span><span class="cmd-tag">删除空目录</span></td>
+      <td class="col-code"><span class="code-line">mkdir dir1 &amp;&amp; rmdir dir1</span></td>
+      <td class="col-desc">只能删除<b>空目录</b>（目录非空会报错，删非空用 <code>rm -rf</code>）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">runlevel</span><span class="cmd-tag">查运行级别</span></td>
+      <td class="col-code"><span class="code-line">runlevel</span></td>
+      <td class="col-desc">显示前一个与当前运行级别（如 <code>N 5</code> 图形，<code>N 3</code> 字符多用户）</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== S ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">S</span><span class="alpha-list">shutdown · ssh · su · sudo · systemctl · systemd-analyze</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">shutdown</span><span class="cmd-tag">定时/取消/立即关机</span></td>
+      <td class="col-code">
+        <span class="code-line">shutdown -h +30  <span class="cm"># 30分钟后关机(安全)</span> ; shutdown -c  <span class="cm"># 取消关机</span></span>
+        <span class="code-line">shutdown -h now  <span class="cm"># 【最后再敲】立即关机</span></span>
+      </td>
+      <td class="col-desc"><code>-h +30</code> 定时关机，紧跟 <code>-c</code> 取消；<code>-h now</code> 立即关机（中途勿敲）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">ssh</span><span class="cmd-tag">开多 session 登录</span></td>
+      <td class="col-code">
+        <span class="code-line">ssh localhost  <span class="cm"># 首次输 yes 回车,再输密码</span></span>
+        <span class="code-line">who &amp;&amp; loginctl list-sessions</span>
+      </td>
+      <td class="col-desc">验证多 session（也可 <span class="kbd">Ctrl+Shift+T</span> 新开标签页或 <span class="kbd">Ctrl+Alt+F3</span> 切 tty3）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">su</span><span class="cmd-tag">切换用户身份</span></td>
+      <td class="col-code">
+        <span class="code-line">useradd -m -s /bin/bash u2 2&gt;/dev/null</span>
+        <span class="code-line">cd /etc &amp;&amp; su u2  <span class="cm"># 半切换:留在/etc, exit退</span></span>
+        <span class="code-line">su - u2  <span class="cm"># 完全切换:进/home/u2, exit退</span> ; su - u2 -c "whoami"</span>
+      </td>
+      <td class="col-desc">不带 <code>-</code> 留原目录与环境；带 <code>-</code>（两侧有空格）加载目标完整环境进家目录；<code>-c</code> 仅执行一条命令即返回</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">sudo</span><span class="cmd-tag">配置授权普通用户</span></td>
+      <td class="col-code">
+        <span class="code-line">useradd -m -s /bin/bash u3 2&gt;/dev/null &amp;&amp; passwd u3</span>
+        <span class="code-line">echo "u3 ALL=(ALL) ALL" &gt; /etc/sudoers.d/sudoers_init</span>
+        <span class="code-line">chmod 0440 /etc/sudoers.d/sudoers_init &amp;&amp; visudo -c</span>
+        <span class="code-line">su - u3  <span class="cm"># 切u3后敲 sudo -l 与 sudo ls /root 再 exit</span></span>
+      </td>
+      <td class="col-desc">规范：不直接改 <code>/etc/sudoers</code>，在 <code>/etc/sudoers.d/</code> 建无 <code>.</code> 且不以 <code>~</code> 结尾的文件，权 <code>0440</code>，<code>visudo -c</code> 验 <code>parsed OK</code></td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">systemctl</span><span class="cmd-tag">系统与服务管理核心<br><b>(Ubuntu: cron.service)</b></span></td>
+      <td class="col-code">
+        <span class="sec-cm">① 列 unit（分页按 q 退，或末尾加 --no-pager 直接印）：</span>
+        <span class="code-line">systemctl list-units  <span class="cm"># 正在运行(active)</span></span>
+        <span class="code-line">systemctl list-units --all  <span class="cm"># 所有 unit</span></span>
+        <span class="code-line">systemctl list-units --all --state=inactive  <span class="cm"># 未运行</span></span>
+        <span class="code-line">systemctl list-units --failed  <span class="cm"># 启动失败</span></span>
+        <span class="code-line">systemctl list-units -t service --state=running  <span class="cm"># 运行中service</span></span>
+        <span class="sec-cm">② 查状态与布尔检测：</span>
+        <span class="code-line">systemctl status; systemctl status cron.service</span>
+        <span class="code-line">systemctl is-active cron.service; systemctl is-failed cron.service</span>
+        <span class="code-line">systemctl is-enabled cron.service</span>
+        <span class="sec-cm">③ 启停、重载与开机自启（演练 cron 最安全）：</span>
+        <span class="code-line">systemctl stop cron.service; systemctl start cron.service</span>
+        <span class="code-line">systemctl restart cron.service; systemctl reload-or-restart cron.service</span>
+        <span class="code-line">systemctl disable cron.service; systemctl enable cron.service</span>
+        <span class="sec-cm">④ 依赖树 &amp; target 管理：</span>
+        <span class="code-line">systemctl list-dependencies cron.service  <span class="cm"># 默认仅展开.target</span></span>
+        <span class="code-line">systemctl list-dependencies --all cron.service  <span class="cm"># 展开全部底层依赖</span></span>
+        <span class="code-line">systemctl list-units --type=target --all  <span class="cm"># 查所有target</span></span>
+        <span class="code-line">systemctl list-dependencies multi-user.target  <span class="cm"># target内unit</span></span>
+        <span class="code-line">systemctl get-default  <span class="cm"># 查看启动默认 target</span></span>
+        <span class="sec-cm">⑤ 电源(中途勿敲)：systemctl reboot / poweroff / halt / suspend / hibernate</span>
+      </td>
+      <td class="col-desc">
+        <ul class="opt-list">
+          <li><b>Ubuntu 必记：</b>定时任务服务叫 <code>cron.service</code>（CentOS 是 <code>crond</code>）</li>
+          <li><code>-t service</code> 等价 <code>--type=service</code></li>
+          <li><code>list-dependencies</code> 加 <code>--all</code> 展开非 target 依赖</li>
+          <li><code>get-default</code> 桌面版为 <code>graphical.target</code></li>
+          <li>分页随时按 <span class="kbd">q</span> 退出</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">systemd-analyze</span><span class="cmd-tag">开机启动耗时分析</span></td>
+      <td class="col-code"><span class="code-line">systemd-analyze; systemd-analyze blame | head -n 8</span></td>
+      <td class="col-desc">看本次开机总耗时（内核+用户空间）；<code>blame</code> 按各服务初始化耗时降序排</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== T ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">T</span><span class="alpha-list">tac · tail · tar · tee · timedatectl · top · touch</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">tac / tail</span><span class="cmd-tag">倒序看 / 看末尾N行</span></td>
+      <td class="col-code">
+        <span class="code-line">tac /etc/hosts  <span class="cm"># 从末行倒序输出全文</span></span>
+        <span class="code-line">tail -n 5 /etc/passwd  <span class="cm"># 最后5行(tail -f 动态追日志)</span></span>
+      </td>
+      <td class="col-desc"><code>tac</code> 倒序全文；<code>tail -n</code> 末尾 N 行（默认 10）；<code>tail -f</code> 动态追踪（<span class="kbd">Ctrl+C</span> 退）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">tar</span><span class="cmd-tag">归档打包与压缩解包</span></td>
+      <td class="col-code">
+        <span class="code-line">mkdir -p ~/tlab &amp;&amp; cd ~/tlab &amp;&amp; touch f1.txt f2.txt &amp;&amp; mkdir -p out</span>
+        <span class="code-line">tar -cvf pack.tar f1.txt f2.txt  <span class="cm"># 仅打包 .tar</span></span>
+        <span class="code-line">tar -tvf pack.tar  <span class="cm"># 查包清单</span> ; tar -xvf pack.tar -C out  <span class="cm"># 解包</span></span>
+        <span class="code-line">tar -zcvf pack.tar.gz f1.txt f2.txt  <span class="cm"># .tar.gz 打包</span></span>
+        <span class="code-line">tar -zxvf pack.tar.gz -C out  <span class="cm"># .tar.gz 解压</span></span>
+        <span class="code-line">tar -jcvf pack.tar.bz2 f1.txt f2.txt  <span class="cm"># .tar.bz2 打包</span></span>
+        <span class="code-line">tar -jxvf pack.tar.bz2 -C out  <span class="cm"># .tar.bz2 解压</span></span>
+        <span class="code-line">tar -Jcvf pack.tar.xz f1.txt f2.txt  <span class="cm"># .tar.xz 打包(大写J)</span></span>
+        <span class="code-line">tar -Jxvf pack.tar.xz -C out  <span class="cm"># .tar.xz 解压(大写J)</span></span>
+      </td>
+      <td class="col-desc"><code>-c</code> 打包 · <code>-x</code> 解包 · <code>-t</code> 查清单 · <code>-v</code> 显过程 · <code>-f</code> 包名放最后 · <code>-C</code> 指定解压目录。<br><code>-z</code>=.gz · <code>-j</code>=.bz2 · <code>-J</code>(大写)=.xz</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">tee</span><span class="cmd-tag">T型分流(显屏+存盘)</span></td>
+      <td class="col-code">
+        <span class="code-line">ls -l | tee tee_out.txt  <span class="cm"># 覆盖存</span> ; date | tee -a tee_out.txt  <span class="cm"># 追加存</span></span>
+      </td>
+      <td class="col-desc">屏幕显示的同时写入文件；<code>-a</code> 追加不覆盖</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">timedatectl</span><span class="cmd-tag">查时间/时区/NTP</span></td>
+      <td class="col-code"><span class="code-line">timedatectl</span></td>
+      <td class="col-desc">查看当前时间、RTC 硬件时间、时区及 NTP 同步状态</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">top</span><span class="cmd-tag">动态实时进程监控</span></td>
+      <td class="col-code">
+        <span class="code-line">top  <span class="cm"># 交互：P按CPU · M按内存 · 1展多核 · q退出</span></span>
+        <span class="code-line">top -d 1 -n 3  <span class="cm"># 每1秒刷1次，共3次自动退</span></span>
+        <span class="code-line">nice -n 10 sleep 300 &amp; top -p $(pgrep -n sleep)</span>
+      </td>
+      <td class="col-desc"><code>-d</code> 刷新秒数；<code>-n</code> 次数；<code>-p</code> 监控指定 PID 观察 <code>NI</code> 列（看完 <span class="kbd">q</span> 退再 <code>pkill sleep</code>）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">touch</span><span class="cmd-tag">建空文件/更新时间</span></td>
+      <td class="col-code"><span class="code-line">touch a.txt b.txt</span></td>
+      <td class="col-desc">不存在则创建空文件；已存在则更新时间戳</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== U ===== -->
+<table class="alpha-table"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">U</span><span class="alpha-list">umount · unalias · uname · uptime · useradd · userdel · usermod</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">umount</span><span class="cmd-tag">卸载已挂载分区</span></td>
+      <td class="col-code"><span class="code-line">cd ~ &amp;&amp; umount /mnt/mydisk</span></td>
+      <td class="col-desc">卸载前必须先退出挂载点目录（否则报 target is busy）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">unalias</span><span class="cmd-tag">取消命令别名</span></td>
+      <td class="col-code"><span class="code-line">alias myls='ls -a' &amp;&amp; unalias myls</span></td>
+      <td class="col-desc">取消指定别名（<code>unalias -a</code> 会清空全部别名，慎用）</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">uname / uptime</span><span class="cmd-tag">内核版本 / 运行负载</span></td>
+      <td class="col-code"><span class="code-line">uname -a; uname -r  <span class="cm"># 全小写uname!</span> ; uptime  <span class="cm"># 运行时长与负载</span></span></td>
+      <td class="col-desc"><code>uname -a</code> 全内核架构信息（<b>必须全小写</b>）；<code>uptime</code> 看运行时长与 1/5/15 分钟负载</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">useradd</span><span class="cmd-tag">新建用户账号</span></td>
+      <td class="col-code">
+        <span class="code-line">groupadd devgrp 2&gt;/dev/null; groupadd opsgrp 2&gt;/dev/null; useradd -m user1</span>
+        <span class="code-line">useradd -u 2001 -g devgrp -G opsgrp -d /home/u2 -m -s /bin/bash user2</span>
+        <span class="code-line">id user2 &amp;&amp; grep "^user2:" /etc/passwd</span>
+      </td>
+      <td class="col-desc"><code>-u</code> UID · <code>-g</code> 主组 · <code>-G</code> 附属组 · <code>-d</code> 家目录路径 · <code>-m</code> 建家目录 · <code>-s</code> 登录 Shell</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">userdel</span><span class="cmd-tag">删除用户账号</span></td>
+      <td class="col-code">
+        <span class="code-line">useradd -m del1; useradd -m del2</span>
+        <span class="code-line">userdel del1  <span class="cm"># 仅删账号留家目录</span> ; userdel -r del2  <span class="cm"># 连家目录彻底删</span></span>
+      </td>
+      <td class="col-desc">带 <code>-r</code> 连同家目录与邮件池一并彻底删除</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">usermod</span><span class="cmd-tag">修改用户属性<br><b>(全 10 选项)</b></span></td>
+      <td class="col-code">
+        <span class="code-line">useradd -m u1 2&gt;/dev/null; groupadd devgrp 2&gt;/dev/null; groupadd opsgrp 2&gt;/dev/null</span>
+        <span class="code-line">usermod -c "Linux Lab User" u1  <span class="cm"># -c 改注释说明</span></span>
+        <span class="code-line">usermod -u 2005 u1  <span class="cm"># -u 改 UID</span> ; usermod -g devgrp u1  <span class="cm"># -g 改主组</span></span>
+        <span class="code-line">usermod -G opsgrp u1  <span class="cm"># -G 改附属组集合(保留原组追加用 -aG)</span></span>
+        <span class="code-line">usermod -d /home/u1_new -m u1  <span class="cm"># -d -m 改并迁移家目录</span></span>
+        <span class="code-line">usermod -s /usr/sbin/nologin u1  <span class="cm"># -s 改Shell(恢复 /bin/bash)</span></span>
+        <span class="code-line">usermod -e 2028-12-31 -f 15 u1  <span class="cm"># -e 失效日 / -f 宽限天数</span></span>
+        <span class="code-line">usermod -L u1; usermod -U u1  <span class="cm"># -L 锁定 / -U 解锁</span></span>
+        <span class="code-line">usermod -l u1_new u1  <span class="cm"># -l(小写L)改登录名(新名在前)</span></span>
+        <span class="code-line">grep "^u1_new:" /etc/passwd &amp;&amp; id u1_new</span>
+      </td>
+      <td class="col-desc"><b>极高频！</b>抽到哪项就敲“准备行 + 对应行 + <code>id</code>/<code>grep</code>验证”。<br><code>-g</code> 主组 vs <code>-G</code> 附属组；<code>-L</code> 锁定 vs <code>-l</code>(小写L) 改名（新名在前）；<code>-d -m</code> 迁移家目录</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== V ===== -->
+<table class="alpha-table keep-block"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">V</span><span class="alpha-list">vim · visudo</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">vim</span><span class="cmd-tag">五种模式编辑器</span></td>
+      <td class="col-code">
+        <span class="code-line">vim vim_demo.txt</span>
+        <span class="sec-cm">1.插入: i 打字 → Esc ｜ 2.普通: yy复制 · p粘贴 · dd删行 · u撤销 · gg首行 · G末行</span>
+        <span class="sec-cm">3.替换: 大写R连续覆写→Esc (小写r替单字) ｜ 4.可视: v字符/V整行/Ctrl+v块 → y/d</span>
+        <span class="sec-cm">5.末行: :set nu显行号 · :%s/Hello/Hi/g全替 · /词搜索(n下个) · :wq存退</span>
+      </td>
+      <td class="col-desc">缺 vim 可敲 <code>vi</code>；<code>:w</code> 存，<code>:wq</code>/<code>ZZ</code> 存退，<code>:q!</code> 不存强退，<code>:set nonu</code> 关行号</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">visudo</span><span class="cmd-tag">检查/编辑sudo配置</span></td>
+      <td class="col-code"><span class="code-line">visudo -c  <span class="cm"># 校验语法</span> ; visudo -f /etc/sudoers.d/sudoers_init</span></td>
+      <td class="col-desc"><code>-c</code> 检查全部 sudo 语法（正确显 <code>parsed OK</code>）；<code>-f</code> 安全编辑指定子文件</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== W ===== -->
+<table class="alpha-table keep-block"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">W</span><span class="alpha-list">w · wc · who · whoami</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">w / who / whoami</span><span class="cmd-tag">在线用户与身份查询</span></td>
+      <td class="col-code">
+        <span class="code-line">w  <span class="cm"># 在线详情+负载+进程</span> ; who  <span class="cm"># 已登录用户/终端/时间</span> ; whoami  <span class="cm"># 当前用户名</span></span>
+      </td>
+      <td class="col-desc"><code>w</code> 最详细含负载与正在执行进程；<code>who</code> 看终端会话；<code>whoami</code> 仅打当前有效用户名</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">wc</span><span class="cmd-tag">统计行数/词数/字节</span></td>
+      <td class="col-code"><span class="code-line">wc /etc/passwd; wc -l /etc/passwd</span></td>
+      <td class="col-desc">默认依次输出：行数、单词数、字节数；<code>-l</code> 仅查行数</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== X ===== -->
+<table class="alpha-table keep-block"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">X</span><span class="alpha-list">xz</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">xz</span><span class="cmd-tag">.xz 高压缩率压/解</span></td>
+      <td class="col-code">
+        <span class="code-line">cp /etc/services f3.txt</span>
+        <span class="code-line">xz f3.txt &amp;&amp; ls -lh f3.txt.xz  <span class="cm"># 压缩(删原文件)</span></span>
+        <span class="code-line">xz -d f3.txt.xz  <span class="cm"># 解压还原</span> ; xz -k f3.txt  <span class="cm"># 保留原文件压</span></span>
+      </td>
+      <td class="col-desc">压缩率最高；<code>-d</code> 解压（等价 <code>unxz</code>）；<code>-k</code> 保留原文件；不解压查看可用 <code>xzcat</code> / <code>xzless</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ===== Z ===== -->
+<table class="alpha-table keep-block"><colgroup><col style="width:15%;"><col style="width:56%;"><col style="width:29%;"></colgroup>
+  <thead><tr><th colspan="3" class="alpha-head-cell"><div class="alpha-head-flex"><span class="alpha-letter">Z</span><span class="alpha-list">zcat · zless</span></div></th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">zcat</span><span class="cmd-tag">不解压输出.gz</span></td>
+      <td class="col-code"><span class="code-line">cp /etc/hosts a.txt &amp;&amp; gzip -k -f a.txt &amp;&amp; zcat a.txt.gz | head -n 10</span></td>
+      <td class="col-desc">无需解压，直接向屏幕输出 <code>.gz</code> 压缩文件内容</td>
+    </tr>
+    <tr>
+      <td class="col-cmd"><span class="cmd-name">zless</span><span class="cmd-tag">不解压分页看.gz</span></td>
+      <td class="col-code"><span class="code-line">cp /etc/hosts a.txt &amp;&amp; gzip -k -f a.txt &amp;&amp; zless a.txt.gz</span></td>
+      <td class="col-desc">无需解压，分页浏览 <code>.gz</code> 压缩文件内容，看完按 <span class="kbd">q</span> 退出</td>
+    </tr>
+  </tbody>
+</table>
+
+</body>
+</html>
