@@ -1,0 +1,78 @@
+=== Run information ===
+
+Scheme:       weka.classifiers.functions.MultilayerPerceptron -L 0.5 -M 0.5 -N 2000 -V 0 -S 0 -E 20 -H 3 -G -R
+Relation:     XOR-weka.filters.unsupervised.attribute.NumericToNominal-Rlast
+Instances:    4
+Attributes:   3
+              Operand1
+              Operand2
+              XOR
+Test mode:    evaluate on training data
+
+=== Classifier model (full training set) ===
+
+Sigmoid Node 0
+    Inputs    Weights
+    Threshold    -3.769132257783851
+    Node 2    3.8659801046197035
+    Node 3    -7.846838515439648
+    Node 4    4.071581838539298
+Sigmoid Node 1
+    Inputs    Weights
+    Threshold    3.769291685713483
+    Node 2    -3.857092254285729
+    Node 3    7.847246951657412
+    Node 4    -4.080818488188246
+Sigmoid Node 2
+    Inputs    Weights
+    Threshold    2.9783246017683402
+    Attrib Operand1    3.2037410978699152
+    Attrib Operand2    -3.2010535785688568
+Sigmoid Node 3
+    Inputs    Weights
+    Threshold    -4.414206528562576
+    Attrib Operand1    4.462062286993136
+    Attrib Operand2    -4.447712633348552
+Sigmoid Node 4
+    Inputs    Weights
+    Threshold    3.065832311270709
+    Attrib Operand1    3.2885852795366364
+    Attrib Operand2    -3.287214076729079
+Class 0
+    Input
+    Node 0
+Class 1
+    Input
+    Node 1
+
+
+Time taken to build model: 2.01 seconds
+
+=== Evaluation on training set ===
+
+Time taken to test model on training data: 0 seconds
+
+=== Summary ===
+
+Correctly Classified Instances           4              100      %
+Incorrectly Classified Instances         0                0      %
+Kappa statistic                          1     
+Mean absolute error                      0.0258
+Root mean squared error                  0.0259
+Relative absolute error                  5.1623 %
+Root relative squared error              5.1766 %
+Total Number of Instances                4     
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     0
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     1
+Weighted Avg.    1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     
+
+=== Confusion Matrix ===
+
+ a b   <-- classified as
+ 2 0 | a = 0
+ 0 2 | b = 1
+

@@ -1,0 +1,12 @@
+@relation XOR
+
+@attribute Operand1 numeric
+@attribute Operand2 numeric
+@attribute XOR numeric
+
+@data
+
+1,1,0
+0,1,1
+1,0,1
+0,0,0

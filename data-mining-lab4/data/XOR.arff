@@ -1,0 +1,12 @@
+@relation XOR-weka.filters.unsupervised.attribute.NumericToNominal-Rlast
+
+@attribute Operand1 numeric
+@attribute Operand2 numeric
+@attribute XOR {0,1}
+
+@data
+
+1,1,0
+0,1,1
+1,0,1
+0,0,0

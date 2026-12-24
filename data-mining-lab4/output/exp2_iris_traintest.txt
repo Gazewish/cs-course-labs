@@ -1,0 +1,97 @@
+=== Run information ===
+
+Scheme:       weka.classifiers.functions.MultilayerPerceptron -L 0.3 -M 0.2 -N 500 -V 0 -S 0 -E 20 -H a
+Relation:     iris
+Instances:    99
+Attributes:   5
+              Petal_width
+              Petal_length
+              Sepal_width
+              Sepal_length
+              Species_name
+Test mode:    user supplied test set:  size unknown (reading incrementally)
+
+=== Classifier model (full training set) ===
+
+Sigmoid Node 0
+    Inputs    Weights
+    Threshold    -3.779479131601541
+    Node 3    -2.276423274788088
+    Node 4    8.164494278310091
+    Node 5    -4.091128027283503
+Sigmoid Node 1
+    Inputs    Weights
+    Threshold    4.985328973364231
+    Node 3    -6.176722715401784
+    Node 4    -9.267260231588075
+    Node 5    -6.229120046854963
+Sigmoid Node 2
+    Inputs    Weights
+    Threshold    -5.2266663640698185
+    Node 3    5.48697164321638
+    Node 4    -3.8860036369225015
+    Node 5    7.435907838539011
+Sigmoid Node 3
+    Inputs    Weights
+    Threshold    -5.3150631496672345
+    Attrib Petal_width    3.8937220903155385
+    Attrib Petal_length    7.803352958181313
+    Attrib Sepal_width    -1.2243404913316405
+    Attrib Sepal_length    -1.1733490076266595
+Sigmoid Node 4
+    Inputs    Weights
+    Threshold    -2.4312044840304052
+    Attrib Petal_width    -3.5354045945990014
+    Attrib Petal_length    -3.6763594336492846
+    Attrib Sepal_width    3.4612812318940662
+    Attrib Sepal_length    -1.2476433375854517
+Sigmoid Node 5
+    Inputs    Weights
+    Threshold    -5.5506299715958
+    Attrib Petal_width    3.515530874124718
+    Attrib Petal_length    9.250323104488334
+    Attrib Sepal_width    -1.377295055083289
+    Attrib Sepal_length    -1.6664975759561729
+Class Setosa
+    Input
+    Node 0
+Class Versicolor
+    Input
+    Node 1
+Class Verginica
+    Input
+    Node 2
+
+
+Time taken to build model: 0.02 seconds
+
+=== Evaluation on test set ===
+
+Time taken to test model on supplied test set: 0 seconds
+
+=== Summary ===
+
+Correctly Classified Instances          48               94.1176 %
+Incorrectly Classified Instances         3                5.8824 %
+Kappa statistic                          0.9111
+Mean absolute error                      0.0537
+Root mean squared error                  0.1541
+Relative absolute error                 12.0349 %
+Root relative squared error             32.5214 %
+Total Number of Instances               51     
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 1.000    0.000    1.000      1.000    1.000      1.000    1.000     1.000     Setosa
+                 0.944    0.061    0.895      0.944    0.919      0.874    0.993     0.990     Versicolor
+                 0.895    0.031    0.944      0.895    0.919      0.874    0.993     0.989     Verginica
+Weighted Avg.    0.941    0.033    0.942      0.941    0.941      0.908    0.995     0.992     
+
+=== Confusion Matrix ===
+
+  a  b  c   <-- classified as
+ 14  0  0 |  a = Setosa
+  0 17  1 |  b = Versicolor
+  0  2 17 |  c = Verginica
+
